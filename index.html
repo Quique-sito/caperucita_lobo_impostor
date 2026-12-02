@@ -1730,10 +1730,11 @@
     }
   ];
 
-  const COTTAGE_X = 4320;
-  const GRANDMA_X = COTTAGE_X - 84;
-  const HUG_STOP_X = COTTAGE_X - 122;
-  const WORLD_END_X = 4680;
+  const FULL_LEVEL_COTTAGE_X = 4320;
+  let cottageX = FULL_LEVEL_COTTAGE_X;
+  let grandmaX = cottageX - 84;
+  let hugStopX = cottageX - 122;
+  let worldEndX = cottageX + 360;
 
   /* ============================================================================
      3. AUDIO SINTETIZADO + NARRACIÓN EN ESPAÑOL (WEB SPEECH API)
@@ -1919,7 +1920,7 @@
   function generateWorldDecor() {
     collectibles = [];
     const flowerColors = ['#ff6b8b', '#ffd43b', '#ff9248', '#b882ff', '#5cd6ff'];
-    for (let x = 350; x < COTTAGE_X - 160; x += 155) {
+    for (let x = 350; x < cottageX - 160; x += 155) {
       // No colocar encima exacto de una señal de parada
       const nearStop = STOPS.some(s => Math.abs(s.x - x) < 95);
       if (nearStop) continue;
@@ -1935,7 +1936,7 @@
     }
 
     forestTrees = [];
-    for (let x = -200; x < WORLD_END_X + 600; x += 190) {
+    for (let x = -200; x < worldEndX + 600; x += 190) {
       forestTrees.push({
         x: x + (Math.random() * 70 - 35),
         scale: 0.78 + Math.random() * 0.55,
@@ -1957,7 +1958,7 @@
     fireflies = [];
     for (let i = 0; i < 28; i++) {
       fireflies.push({
-        x: Math.random() * WORLD_END_X,
+        x: Math.random() * worldEndX,
         yRatio: 0.35 + Math.random() * 0.45,
         phase: Math.random() * Math.PI * 2,
         r: 2.5 + Math.random() * 3
@@ -1984,7 +1985,7 @@
   }
 
   function spawnHugHeart() {
-    const midX = (HUG_STOP_X + GRANDMA_X) / 2;
+    const midX = (hugStopX + grandmaX) / 2;
     const heartColors = ['#ff4d6d', '#ff758f', '#ff8fa3', '#ff5978'];
     hugHearts.push({
       x: midX + (Math.random() - 0.5) * 44,
@@ -2233,7 +2234,7 @@
   }
 
   function drawGrandmaCottage(groundY) {
-    const sx = COTTAGE_X - cameraX;
+    const sx = cottageX - cameraX;
     if (sx < -360 || sx > viewW + 360) return;
 
     ctx.save();
@@ -2335,7 +2336,7 @@
 
   /* ================= DIBUJO 3D DE LA ABUELITA (MISMO TAMAÑO QUE CAPERUCITA) ================= */
   function drawGrandma(groundY) {
-    const sx = GRANDMA_X - cameraX;
+    const sx = grandmaX - cameraX;
     if (sx < -140 || sx > viewW + 140) return;
 
     const isHugging = (gameState === 'HUGGING' || gameState === 'VICTORY');
@@ -2500,7 +2501,7 @@
 
   function drawGrandmaHugArmForeground(groundY) {
     if (gameState !== 'HUGGING' && gameState !== 'VICTORY') return;
-    const sx = GRANDMA_X - cameraX;
+    const sx = grandmaX - cameraX;
     const hugSway = Math.sin(worldTime * 4.5) * 0.04;
 
     ctx.save();
@@ -3015,7 +3016,7 @@
     if (currentStopIndex >= stopLimit) {
       // ¡Última parada superada! Caminar alegremente hasta la casita de la Abuelita
       gameState = 'WALKING_HOME';
-      player.autoWalkTarget = HUG_STOP_X;
+      player.autoWalkTarget = hugStopX;
       speak('¡Vamos a la casita de la Abuelita!', { pitch: 1.14, rate: 1.0 });
     } else {
       gameState = 'EXPLORING';
@@ -3025,7 +3026,7 @@
 
   function startHugSequence() {
     gameState = 'HUGGING';
-    player.x = HUG_STOP_X;
+    player.x = hugStopX;
     player.vx = 0;
     player.y = 0;
     player.vy = 0;
@@ -3036,7 +3037,7 @@
     document.getElementById('walk-hint').style.display = 'none';
 
     SFX.hug();
-    spawnSparkles((HUG_STOP_X + GRANDMA_X) / 2, getGroundY() - 92, '#ffe052', 18);
+    spawnSparkles((hugStopX + grandmaX) / 2, getGroundY() - 92, '#ffe052', 18);
     spawnHugHeart();
     spawnHugHeart();
   }
@@ -3148,7 +3149,7 @@
       }
 
       player.x += player.vx * dt;
-      player.x = Math.max(80, Math.min(HUG_STOP_X + 2, player.x));
+      player.x = Math.max(80, Math.min(hugStopX + 2, player.x));
 
       // Física de salto suave
       if (player.y > 0 || player.vy > 0) {
@@ -3193,7 +3194,7 @@
     }
 
     // Cámara suave siguiendo a Caperucita
-    const desiredCam = Math.max(0, Math.min(WORLD_END_X - viewW, player.x - viewW * 0.34));
+    const desiredCam = Math.max(0, Math.min(worldEndX - viewW, player.x - viewW * 0.34));
     cameraX += (desiredCam - cameraX) * Math.min(1, dt * 6);
 
     // Actualizar partículas
@@ -3301,8 +3302,17 @@
     document.getElementById('level-select-screen').classList.remove('hidden');
   }
 
+  function configureWorldForLevel(stopCount) {
+    const lastStop = STOPS[stopCount - 1];
+    cottageX = stopCount === STOPS.length ? FULL_LEVEL_COTTAGE_X : lastStop.x + 480;
+    grandmaX = cottageX - 84;
+    hugStopX = cottageX - 122;
+    worldEndX = cottageX + 360;
+  }
+
   function startNewGame(selectedStopLimit) {
     stopLimit = selectedStopLimit;
+    configureWorldForLevel(stopLimit);
     initAudio();
     resetGameToInitialState();
 

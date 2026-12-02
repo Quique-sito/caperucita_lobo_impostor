@@ -25,7 +25,7 @@ Las situaciones trabajadas incluyen:
 3. Escucha o lee el mensaje recibido en la tablet.
 4. Elige rojo, amarillo o verde en el Semáforo del Bosque.
 5. Recoge estrellas y flores al saltar por el camino.
-6. Completa las paradas del nivel y ayuda a Caperucita a llegar a casa de la Abuelita.
+6. Completa las paradas del nivel y ayuda a Caperucita a llegar a casa de la Abuelita. En los niveles de 3 y 4 años, el camino final es más corto.
 
 Al finalizar la partida se muestran los mensajes resueltos y los objetos recogidos.
 
