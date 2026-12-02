@@ -1,0 +1,105 @@
+# Caperucita Roja: El Lobo Impostor
+
+Juego web interactivo de Educación Infantil centrado en la seguridad en Internet. Caperucita debe recorrer el bosque hasta la casa de la Abuelita e identificar mensajes peligrosos para no caer en las trampas del Lobo Impostor.
+
+## Objetivo educativo
+
+El proyecto enseña a niñas y niños a reconocer situaciones de riesgo en línea mediante cinco paradas en las que aparecen personajes reales o impostores. Las decisiones se toman con un **Semáforo del Bosque**:
+
+- **Rojo**: el mensaje es una trampa.
+- **Amarillo**: se pide una pista al Cazador.
+- **Verde**: el mensaje es seguro.
+
+Las situaciones trabajadas incluyen:
+
+- No facilitar nombre, teléfono o datos familiares.
+- No compartir fotos, ubicación o secretos con desconocidos.
+- Avisar a una persona adulta ante una petición sospechosa.
+- Identificar impostores que se hacen pasar por conocidos.
+- Contrastar información y pistas visuales antes de actuar.
+
+## Cómo jugar
+
+1. Pulsa **Empezar aventura**.
+2. Camina por el bosque hasta cada señal.
+3. Escucha o lee el mensaje recibido en la tablet.
+4. Elige rojo, amarillo o verde en el Semáforo del Bosque.
+5. Recoge estrellas y flores al saltar por el camino.
+6. Resuelve las cinco paradas y ayuda a Caperucita a llegar a casa de la Abuelita.
+
+Al finalizar la partida se muestran los mensajes resueltos y los objetos recogidos.
+
+## Controles
+
+### Pantalla táctil
+
+- **Caminar**: mantiene pulsado el botón o haz una pulsación breve para avanzar hasta la siguiente parada.
+- **Atrás**: mantiene pulsado el botón de flecha izquierda.
+- **Saltar**: pulsa el botón correspondiente o toca la parte superior del bosque.
+- **Semáforo**: pulsa rojo, amarillo o verde según la decisión.
+- **Sonido**: usa el botón de altavoz para activar o silenciar la narración.
+
+### Teclado
+
+- Flecha derecha o **D**: caminar hacia delante.
+- Flecha izquierda o **A**: retroceder.
+- Flecha arriba, barra espaciadora o **W**: saltar.
+
+## Ejecución
+
+El proyecto no necesita instalación ni dependencias de JavaScript. Es una página estática formada por un único archivo.
+
+Desde el directorio del proyecto:
+
+```bash
+python3 -m http.server 8000
+```
+
+Después, abre `http://localhost:8000` en el navegador.
+
+También puede abrirse directamente el archivo `index.html`, aunque se recomienda usar un servidor local para evitar restricciones del navegador y facilitar la reproducción de audio.
+
+## Tecnologías
+
+- HTML5.
+- CSS3 y animaciones.
+- Canvas 2D para el escenario, los personajes y los efectos.
+- JavaScript sin frameworks ni dependencias.
+- Web Audio API para efectos sonoros sintetizados.
+- Web Speech API para la narración en español.
+- SVG generado por JavaScript para los medallones e ilustraciones.
+- Google Fonts para la tipografía visual.
+
+## Compatibilidad
+
+Está diseñado principalmente para:
+
+- Tablets y pizarras digitales en orientación horizontal.
+- Navegadores modernos de escritorio y móvil.
+- Dispositivos táctiles y controles de teclado.
+
+Las voces disponibles dependen del sistema operativo y del navegador. Si no existe una voz española, el navegador usará una voz disponible o mostrará el texto sin que eso impida jugar.
+
+## Estructura del proyecto
+
+```text
+caperucita_lobo_impostor/
+├── index.html  # Interfaz, estilos, ilustraciones y lógica completa
+└── README.md   # Documentación del proyecto
+```
+
+## Personalización
+
+Las cinco situaciones del juego están definidas en el array `STOPS` dentro de `index.html`. Cada parada puede modificar su posición, personaje, nombre del remitente, clasificación como segura o peligrosa, mensaje, pistas, retroalimentación y voz.
+
+El motor gráfico y la interfaz están contenidos en el mismo archivo, por lo que no se requiere compilar ni transpilar código.
+
+## Sugerencia didáctica
+
+Conviene acompañar la actividad con estas preguntas:
+
+- ¿Qué datos no debemos compartir?
+- ¿Quién puede ayudarte si recibes un mensaje extraño?
+- ¿Por qué una persona conocida puede resultar sospechosa si pide datos o fotos?
+- ¿Qué debemos hacer antes de contestar a un desconocido?
+
