@@ -1110,7 +1110,7 @@
 
   </div>
   <div class="hud-actions" id="hud-actions" style="display:none;">
-    <button class="icon-btn" id="btn-home" title="Detener la partida y volver al inicio" aria-label="Detener la partida y volver al inicio">🏠</button>
+    <button type="button" class="icon-btn" id="btn-home" title="Detener la partida y volver al inicio" aria-label="Detener la partida y volver al inicio">🏠</button>
     <button class="icon-btn" id="btn-mute" title="Activar o silenciar sonido y voz" aria-label="Activar o silenciar sonido y voz">🔊</button>
   </div>
 
@@ -1253,7 +1253,7 @@
           <span>¡JUGAR OTRA VEZ!</span>
         </button>
 
-        <button class="btn-back-home" id="btn-back-home">
+        <button type="button" class="btn-back-home" id="btn-back-home">
           <span>🏠</span>
           <span>Volver al Inicio</span>
         </button>
@@ -3234,8 +3234,9 @@
   // Botones de inicio, reinicio, volver a portada y sonido
   document.getElementById('btn-start-game').addEventListener('click', startNewGame);
   document.getElementById('btn-play-again').addEventListener('click', startNewGame);
-  document.getElementById('btn-back-home').addEventListener('click', returnToStartScreen);
-  document.getElementById('btn-home').addEventListener('click', returnToStartScreen);
+  document.querySelectorAll('#btn-back-home, #btn-home').forEach((button) => {
+    button.addEventListener('click', returnToStartScreen);
+  });
 
   document.getElementById('btn-mute').addEventListener('click', () => {
     isMuted = !isMuted;
