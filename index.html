@@ -3073,6 +3073,10 @@
     stopVoice();
     currentStopIndex = 0;
     starsCollected = 0;
+    keys.left = false;
+    keys.right = false;
+    touchRight = false;
+    touchLeft = false;
     hugTimer = 0;
     hugHearts = [];
     player.x = 180;
@@ -3110,16 +3114,14 @@
   }
 
   function returnToStartScreen() {
-    initAudio();
-    resetGameToInitialState();
+    stopVoice();
+    gameState = 'START';
 
     document.getElementById('victory-screen').classList.add('hidden');
     modalEl.classList.add('hidden');
     document.getElementById('bottom-controls').style.display = 'none';
     document.getElementById('walk-hint').style.display = 'none';
     document.getElementById('start-screen').classList.remove('hidden');
-
-    gameState = 'START';
   }
 
   // Renderizar los medallones de la pantalla de inicio y victoria
