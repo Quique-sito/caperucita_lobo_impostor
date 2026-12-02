@@ -38,6 +38,7 @@ Al finalizar la partida se muestran los mensajes resueltos y los objetos recogid
 - **Saltar**: pulsa el botón correspondiente o toca la parte superior del bosque.
 - **Semáforo**: pulsa rojo, amarillo o verde según la decisión.
 - **Sonido**: usa el botón de altavoz para activar o silenciar la narración.
+- **Pantalla completa**: pulsa el botón circular de las esquinas para entrar o salir de pantalla completa.
 
 ### Teclado
 

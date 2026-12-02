@@ -69,6 +69,10 @@
       pointer-events: none;
     }
 
+    #game-wrapper.in-game #top-hud {
+      right: 202px;
+    }
+
     .hud-pill {
       pointer-events: auto;
       background: linear-gradient(180deg, #fffdf5 0%, #fcecc9 100%);
@@ -153,6 +157,41 @@
     .icon-btn:active {
       transform: translateY(3px) scale(0.95);
       box-shadow: 0 2px 0 var(--gold-dark);
+    }
+
+    .icon-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    .game-action {
+      display: none;
+    }
+
+    .hud-actions.in-game .game-action {
+      display: flex;
+    }
+
+    .fullscreen-icon {
+      width: 24px;
+      height: 24px;
+      fill: none;
+      stroke: #5c3214;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .fullscreen-exit {
+      display: none;
+    }
+
+    #btn-fullscreen.is-fullscreen .fullscreen-enter {
+      display: none;
+    }
+
+    #btn-fullscreen.is-fullscreen .fullscreen-exit {
+      display: block;
     }
 
     .hud-actions {
@@ -1151,9 +1190,13 @@
         right: 108px;
         gap: 4px;
       }
+      #game-wrapper.in-game #top-hud {
+        right: 108px;
+      }
       .hud-actions {
         top: 8px;
         right: 8px;
+        flex-direction: column;
         gap: 6px;
       }
       .icon-btn {
@@ -1186,6 +1229,9 @@
     @media (max-width: 430px) {
       #top-hud {
         left: 6px;
+        right: 104px;
+      }
+      #game-wrapper.in-game #top-hud {
         right: 104px;
       }
       .hud-actions {
@@ -1618,9 +1664,15 @@
     </div>
 
   </div>
-  <div class="hud-actions" id="hud-actions" style="display:none;">
-    <button type="button" class="icon-btn" id="btn-home" title="Detener la partida y volver al inicio" aria-label="Detener la partida y volver al inicio">🏠</button>
-    <button class="icon-btn" id="btn-mute" title="Activar o silenciar sonido y voz" aria-label="Activar o silenciar sonido y voz">🔊</button>
+  <div class="hud-actions" id="hud-actions">
+    <button type="button" class="icon-btn game-action" id="btn-home" title="Detener la partida y volver al inicio" aria-label="Detener la partida y volver al inicio">🏠</button>
+    <button type="button" class="icon-btn game-action" id="btn-mute" title="Activar o silenciar sonido y voz" aria-label="Activar o silenciar sonido y voz">🔊</button>
+    <button type="button" class="icon-btn" id="btn-fullscreen" title="Activar pantalla completa" aria-label="Activar pantalla completa">
+      <svg class="fullscreen-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path class="fullscreen-enter" d="M8 3H3v5M16 3h5v5M21 16v5h-5M8 21H3v-5" />
+        <path class="fullscreen-exit" d="M9 3v6H3M15 3v6h6M21 15h-6v6M9 21v-6H3" />
+      </svg>
+    </button>
   </div>
 
   <!-- AYUDA VISUAL FLOTANTE -->
@@ -2333,6 +2385,51 @@
   }
   window.addEventListener('resize', resizeCanvas);
   resizeCanvas();
+
+  const gameWrapper = document.getElementById('game-wrapper');
+  const fullscreenButton = document.getElementById('btn-fullscreen');
+  const requestFullscreen = gameWrapper.requestFullscreen || gameWrapper.webkitRequestFullscreen;
+  const exitFullscreen = document.exitFullscreen || document.webkitExitFullscreen;
+  const fullscreenSupported = Boolean(requestFullscreen && exitFullscreen);
+
+  function isFullscreen() {
+    return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+  }
+
+  function updateFullscreenButton() {
+    const active = isFullscreen();
+    fullscreenButton.classList.toggle('is-fullscreen', active);
+    fullscreenButton.setAttribute('aria-label', active ? 'Salir de pantalla completa' : 'Activar pantalla completa');
+    fullscreenButton.title = active ? 'Salir de pantalla completa' : 'Activar pantalla completa';
+  }
+
+  async function toggleFullscreen() {
+    try {
+      if (isFullscreen()) {
+        await exitFullscreen.call(document);
+      } else {
+        await requestFullscreen.call(gameWrapper);
+      }
+    } catch (error) {
+      const message = 'No se pudo cambiar el modo de pantalla completa.';
+      fullscreenButton.title = message;
+      console.error(message, error);
+    }
+  }
+
+  function handleFullscreenChange() {
+    resizeCanvas();
+    updateFullscreenButton();
+  }
+
+  fullscreenButton.disabled = !fullscreenSupported;
+  if (!fullscreenSupported) {
+    fullscreenButton.title = 'Pantalla completa no disponible en este navegador';
+  }
+  fullscreenButton.addEventListener('click', toggleFullscreen);
+  document.addEventListener('fullscreenchange', handleFullscreenChange);
+  document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+  updateFullscreenButton();
 
   // Estado del juego
   let gameState = 'START'; // START, EXPLORING, MODAL, WALKING_HOME, HUGGING, VICTORY
@@ -3498,7 +3595,7 @@
     gameState = 'VICTORY';
     player.vx = 0;
     player.autoWalkTarget = null;
-    document.getElementById('hud-actions').style.display = 'none';
+    setGameHudVisible(false);
     document.getElementById('bottom-controls').style.display = 'none';
     document.getElementById('walk-hint').style.display = 'none';
     document.getElementById('final-stars').textContent = starsCollected;
@@ -3518,6 +3615,11 @@
 
   function updateStarsUI() {
     document.getElementById('stars-num').textContent = starsCollected;
+  }
+
+  function setGameHudVisible(visible) {
+    document.getElementById('hud-actions').classList.toggle('in-game', visible);
+    gameWrapper.classList.toggle('in-game', visible);
   }
 
   function updateProgressHUD(completedCount) {
@@ -3748,7 +3850,7 @@
     document.getElementById('start-screen').classList.add('hidden');
     document.getElementById('victory-screen').classList.add('hidden');
     modalEl.classList.add('hidden');
-    document.getElementById('hud-actions').style.display = 'none';
+    setGameHudVisible(false);
     document.getElementById('bottom-controls').style.display = 'none';
     document.getElementById('walk-hint').style.display = 'none';
     document.getElementById('level-select-screen').classList.remove('hidden');
@@ -3772,7 +3874,7 @@
     document.getElementById('level-select-screen').classList.add('hidden');
     document.getElementById('victory-screen').classList.add('hidden');
     modalEl.classList.add('hidden');
-    document.getElementById('hud-actions').style.display = 'flex';
+    setGameHudVisible(true);
     document.getElementById('bottom-controls').style.display = 'flex';
     document.getElementById('walk-hint').style.display = 'block';
 
@@ -3794,7 +3896,7 @@
     document.getElementById('victory-screen').classList.add('hidden');
     modalEl.classList.add('hidden');
     document.getElementById('level-select-screen').classList.add('hidden');
-    document.getElementById('hud-actions').style.display = 'none';
+    setGameHudVisible(false);
     document.getElementById('bottom-controls').style.display = 'none';
     document.getElementById('walk-hint').style.display = 'none';
     document.getElementById('start-screen').classList.remove('hidden');
