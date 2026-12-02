@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Caperucita Roja: El Lobo Impostor</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -45,6 +45,7 @@
       position: relative;
       width: 100vw;
       height: 100vh;
+      height: 100dvh;
       overflow: hidden;
     }
 
@@ -209,6 +210,10 @@
       min-height: 76px;
     }
 
+    .btn-walk .walk-icon {
+      font-size: 1.8rem;
+    }
+
     .btn-walk:active, .btn-walk.pressed {
       transform: translateY(5px);
       box-shadow: 0 3px 0 #1e630f, 0 6px 12px rgba(0,0,0,0.22);
@@ -233,6 +238,10 @@
       padding: 14px 26px;
       font-size: 1.45rem;
       min-height: 76px;
+    }
+
+    .btn-jump .jump-icon {
+      font-size: 1.7rem;
     }
 
     .btn-jump:active {
@@ -306,6 +315,7 @@
       max-width: 740px;
       width: 95%;
       max-height: 94vh;
+      max-height: 94dvh;
       overflow-y: auto;
       padding: 28px 30px;
       text-align: center;
@@ -341,6 +351,14 @@
       font-size: clamp(1.05rem, 2.2vw, 1.35rem);
       margin: 6px 0 16px;
       font-weight: 700;
+    }
+
+    .intro-text {
+      color: #5c3314;
+      font-size: 1.15rem;
+      margin: 0 auto 22px;
+      max-width: 540px;
+      line-height: 1.4;
     }
 
     .hero-cast {
@@ -454,6 +472,7 @@
       max-width: 1140px;
       width: 100%;
       max-height: 94vh;
+      max-height: 94dvh;
     }
 
     /* Tablet de la Cesta de Caperucita */
@@ -1041,6 +1060,92 @@
     }
 
     @media (max-width: 600px) {
+      #bottom-controls {
+        left: 8px;
+        right: 8px;
+        bottom: 10px;
+      }
+      .control-group {
+        gap: 8px;
+      }
+      .btn-back {
+        width: 54px;
+        height: 54px;
+        font-size: 1.4rem;
+      }
+      .btn-walk {
+        min-width: 120px;
+        min-height: 56px;
+        padding: 8px;
+        font-size: 1rem;
+        gap: 6px;
+      }
+      .btn-walk .walk-icon {
+        font-size: 1.5rem;
+      }
+      .btn-jump {
+        min-height: 56px;
+        padding: 8px 10px;
+        font-size: 1rem;
+        gap: 6px;
+      }
+      .btn-jump .jump-icon {
+        font-size: 1.25rem;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .hero-cast {
+        gap: 6px;
+      }
+      .medallion-preview {
+        width: 64px;
+        height: 64px;
+      }
+      .medallion-preview:nth-child(2) {
+        width: 76px;
+        height: 76px;
+      }
+      #victory-screen .story-card {
+        padding: 20px 16px;
+      }
+      #victory-screen .title-ribbon {
+        padding: 8px 14px;
+      }
+      #victory-screen .subtitle-tag {
+        margin: 4px 0 8px;
+        line-height: 1.2;
+      }
+      #victory-screen .hero-cast {
+        margin: 4px auto 8px;
+      }
+      #victory-screen .stats-row {
+        gap: 8px;
+        margin: 6px 0;
+      }
+      #victory-screen .stat-badge {
+        padding: 8px 12px;
+        font-size: 1rem;
+      }
+      #victory-screen .motto-box {
+        margin: 8px auto 12px;
+        padding: 10px 12px;
+        font-size: clamp(1.1rem, 3.2vw, 1.45rem);
+      }
+      #victory-screen .victory-actions {
+        gap: 8px;
+      }
+      #victory-screen .btn-giant-start {
+        padding: 10px 22px;
+        font-size: 1.2rem;
+      }
+      #victory-screen .btn-back-home {
+        padding: 8px 22px;
+        font-size: 1.05rem;
+      }
+    }
+
+    @media (max-width: 600px) {
       #top-hud {
         left: 8px;
         right: 108px;
@@ -1139,6 +1244,353 @@
         height: 52px;
       }
     }
+
+    @media (max-width: 860px) and (orientation: landscape),
+           (max-height: 640px) and (orientation: landscape) {
+      #tablet-modal {
+        padding: 8px;
+        overflow-y: auto;
+      }
+      .encounter-layout {
+        flex-direction: row;
+        gap: clamp(8px, 1.5vw, 16px);
+        max-height: calc(100vh - 16px);
+        max-height: calc(100dvh - 16px);
+      }
+      .tablet-device {
+        flex: 1 1 0;
+        width: auto;
+        min-width: 0;
+        max-width: none;
+        padding: 8px;
+        border-width: 3px;
+        border-radius: 24px;
+      }
+      .tablet-screen {
+        padding: 8px 10px;
+        border-radius: 16px;
+      }
+      .tablet-topbar {
+        gap: 6px;
+        margin-bottom: 6px;
+      }
+      .sender-info {
+        gap: 8px;
+      }
+      .sender-avatar {
+        width: 54px;
+        height: 54px;
+      }
+      .notif-label {
+        font-size: 0.7rem;
+        margin-bottom: 2px;
+      }
+      .sender-name-pill {
+        padding: 4px 8px;
+        font-size: 0.9rem;
+      }
+      .btn-speak {
+        width: 48px;
+        height: 48px;
+        font-size: 1.4rem;
+      }
+      .message-bubble {
+        min-height: 0;
+        margin-bottom: 6px;
+        padding: 8px 10px;
+        border-width: 3px;
+        border-radius: 18px;
+        font-size: clamp(0.9rem, 1.8vw, 1.1rem);
+        line-height: 1.25;
+      }
+      .visual-clues {
+        gap: 6px;
+        margin-bottom: 4px;
+      }
+      .clue-chip {
+        gap: 5px;
+        padding: 4px 8px;
+        border-width: 2px;
+        border-radius: 14px;
+        font-size: 0.82rem;
+      }
+      .clue-chip .clue-emoji {
+        font-size: 1.1rem;
+      }
+      .feedback-banner {
+        gap: 6px;
+        margin-top: 4px;
+        min-height: 0;
+        padding: 6px 8px;
+        border-width: 3px;
+        border-radius: 16px;
+      }
+      .feedback-mini-avatar {
+        width: 38px;
+        height: 38px;
+      }
+      .feedback-text {
+        font-size: 0.78rem;
+        line-height: 1.2;
+      }
+      .btn-next-stop {
+        padding: 6px 10px;
+        font-size: 0.8rem;
+      }
+      .traffic-light-wood {
+        flex: 0 0 auto;
+        flex-direction: column;
+        justify-content: center;
+        gap: 6px;
+        width: clamp(104px, 16vw, 150px);
+        padding: 8px 6px;
+        border-width: 3px;
+        border-radius: 24px;
+      }
+      .traffic-title,
+      .wood-leaf {
+        display: none;
+      }
+      .light-btn {
+        width: clamp(66px, 10vw, 90px);
+        height: clamp(66px, 10vw, 90px);
+        border-width: 4px;
+      }
+      .light-btn .light-icon {
+        font-size: 1.5rem;
+      }
+      .light-btn .light-caption {
+        font-size: 0.62rem;
+      }
+    }
+
+    @media (max-height: 640px) and (orientation: portrait) {
+      #tablet-modal {
+        align-items: flex-start;
+        overflow-y: auto;
+        padding: 8px;
+      }
+      .encounter-layout {
+        max-height: none;
+        gap: 8px;
+      }
+      .tablet-device {
+        padding: 8px;
+      }
+      .tablet-screen {
+        padding: 8px;
+      }
+      .tablet-topbar {
+        margin-bottom: 6px;
+      }
+      .sender-avatar {
+        width: 64px;
+        height: 64px;
+      }
+      .message-bubble {
+        min-height: 96px;
+        margin-bottom: 6px;
+        padding: 8px 10px;
+      }
+      .feedback-banner {
+        min-height: 72px;
+        margin-top: 6px;
+        padding: 6px 8px;
+      }
+      .feedback-mini-avatar {
+        width: 42px;
+        height: 42px;
+      }
+      .traffic-light-wood {
+        padding: 8px;
+        gap: 8px;
+      }
+      .light-btn {
+        width: 72px;
+        height: 72px;
+      }
+    }
+
+    @media (max-height: 640px) {
+      .story-card {
+        padding: 14px 18px;
+        border-width: 6px;
+        border-radius: 28px;
+      }
+      .title-ribbon {
+        padding: 8px 18px;
+        margin-bottom: 6px;
+      }
+      .title-ribbon h1 {
+        font-size: clamp(1.35rem, 3.8vw, 2rem);
+      }
+      .subtitle-tag {
+        font-size: 1rem;
+        margin: 4px 0 8px;
+      }
+      .hero-cast {
+        gap: 8px;
+        margin: 6px 0 10px;
+      }
+      .medallion-preview {
+        width: 72px;
+        height: 72px;
+      }
+      .medallion-preview:nth-child(2) {
+        width: 84px;
+        height: 84px;
+      }
+      .intro-text {
+        font-size: 1rem;
+        line-height: 1.25;
+        margin-bottom: 12px;
+      }
+      .btn-giant-start {
+        padding: 12px 28px;
+        border-width: 4px;
+        font-size: clamp(1.2rem, 3vw, 1.7rem);
+      }
+      .level-options {
+        gap: 8px;
+        margin: 12px 0;
+      }
+      .level-option {
+        min-height: 82px;
+        padding: 10px;
+      }
+      .stats-row {
+        gap: 10px;
+        margin: 8px 0;
+      }
+      .stat-badge {
+        padding: 8px 12px;
+        font-size: 1rem;
+      }
+      .motto-box {
+        margin: 8px auto 10px;
+        padding: 10px 14px;
+        font-size: clamp(1.1rem, 3vw, 1.5rem);
+      }
+      .victory-actions {
+        gap: 8px;
+      }
+      #victory-screen .story-card {
+        padding: 10px 12px;
+      }
+      #victory-screen .title-ribbon {
+        padding: 6px 12px;
+      }
+      #victory-screen .title-ribbon h1 {
+        font-size: clamp(1.1rem, 3.2vw, 1.65rem);
+      }
+      #victory-screen .subtitle-tag {
+        font-size: 0.9rem;
+        margin: 2px 0 6px;
+      }
+      #victory-screen .hero-cast {
+        margin: 2px auto 6px;
+      }
+      #victory-screen .stats-row {
+        gap: 6px;
+        margin: 4px 0;
+      }
+      #victory-screen .stat-badge {
+        padding: 6px 10px;
+        font-size: 0.9rem;
+      }
+      #victory-screen .motto-box {
+        margin: 6px auto 8px;
+        padding: 8px 10px;
+        font-size: clamp(1rem, 2.8vw, 1.3rem);
+      }
+      #victory-screen .victory-actions {
+        gap: 6px;
+      }
+      #victory-screen .btn-giant-start {
+        padding: 8px 18px;
+        font-size: 1.1rem;
+      }
+      #victory-screen .btn-back-home {
+        padding: 6px 18px;
+        font-size: 0.95rem;
+      }
+    }
+
+    @media (max-height: 640px) and (orientation: landscape) {
+      .story-card {
+        padding: 8px 12px;
+        border-width: 5px;
+        border-radius: 24px;
+      }
+      .title-ribbon {
+        padding: 6px 14px;
+        border-width: 3px;
+      }
+      .title-ribbon h1 {
+        font-size: clamp(1.2rem, 3vw, 1.8rem);
+      }
+      .subtitle-tag {
+        margin: 2px 0 6px;
+      }
+      .hero-cast {
+        margin: 4px 0 6px;
+      }
+      .medallion-preview {
+        width: 54px;
+        height: 54px;
+      }
+      .medallion-preview:nth-child(2) {
+        width: 66px;
+        height: 66px;
+      }
+      .intro-text {
+        font-size: 0.9rem;
+        margin-bottom: 8px;
+      }
+      .btn-giant-start {
+        padding: 8px 20px;
+        font-size: clamp(1rem, 2.5vw, 1.45rem);
+      }
+      .level-options {
+        margin: 8px 0;
+      }
+      .level-option {
+        min-height: 68px;
+        padding: 8px;
+      }
+      .stat-badge {
+        padding: 6px 10px;
+        font-size: 0.9rem;
+      }
+      .motto-box {
+        margin: 6px auto 8px;
+        padding: 8px 12px;
+      }
+      #victory-screen .title-ribbon h1 {
+        font-size: clamp(1rem, 2.5vw, 1.5rem);
+        line-height: 1;
+      }
+      #victory-screen .subtitle-tag {
+        font-size: 0.82rem;
+      }
+      #victory-screen .stat-badge {
+        padding: 4px 8px;
+        font-size: 0.8rem;
+      }
+      #victory-screen .motto-box {
+        margin: 4px auto 6px;
+        padding: 6px 8px;
+        font-size: 1rem;
+      }
+      #victory-screen .btn-giant-start {
+        padding: 6px 16px;
+        font-size: 1rem;
+      }
+      #victory-screen .btn-back-home {
+        padding: 5px 14px;
+        font-size: 0.85rem;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1182,12 +1634,12 @@
       <button class="big-play-btn btn-back" id="btn-left" aria-label="Ir hacia atrás">⬅️</button>
       <button class="big-play-btn btn-walk" id="btn-walk" aria-label="Caminar hacia delante">
         <span>CAMINAR</span>
-        <span style="font-size:1.8rem;">➡️</span>
+        <span class="walk-icon">➡️</span>
       </button>
     </div>
     <div class="control-group">
       <button class="big-play-btn btn-jump" id="btn-jump" aria-label="Saltar para coger estrellas">
-        <span style="font-size:1.7rem;">⭐</span>
+        <span class="jump-icon">⭐</span>
         <span>SALTAR</span>
       </button>
     </div>
@@ -1207,7 +1659,7 @@
         <div class="medallion-preview" id="preview-grandma"></div>
       </div>
 
-      <p style="color:#5c3314; font-size:1.15rem; margin:0 auto 22px; max-width:540px; line-height:1.4;">
+      <p class="intro-text">
         Ayuda a Caperucita a caminar hasta la casa de la Abuelita.<br>
         Usa el <b>Semáforo del Bosque</b> para descubrir las trampas del Lobo.
       </p>

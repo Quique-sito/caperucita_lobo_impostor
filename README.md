@@ -72,11 +72,13 @@ También puede abrirse directamente el archivo `index.html`, aunque se recomiend
 
 ## Compatibilidad
 
-Está diseñado principalmente para:
+La interfaz se adapta al ancho, alto y orientación de la pantalla:
 
-- Tablets y pizarras digitales en orientación horizontal.
-- Navegadores modernos de escritorio y móvil.
+- Tablets y pizarras digitales, tanto en horizontal como en vertical.
+- Navegadores modernos de escritorio y móvil, incluidos teléfonos en horizontal.
 - Dispositivos táctiles y controles de teclado.
+
+Los mensajes y sus controles se reorganizan para permanecer visibles en pantallas pequeñas. En ventanas excepcionalmente bajas, los cuadros permiten desplazarse en lugar de recortar contenido.
 
 Las voces disponibles dependen del sistema operativo y del navegador. Si no existe una voz española, el navegador usará una voz disponible o mostrará el texto sin que eso impida jugar.
 
