@@ -293,6 +293,11 @@
       backdrop-filter: blur(4px);
     }
 
+    #level-select-screen {
+      background: radial-gradient(circle at 50% 35%, rgba(255, 245, 200, 0.62), rgba(34, 78, 36, 0.78));
+      backdrop-filter: blur(4px);
+    }
+
     .story-card {
       background: linear-gradient(180deg, #fffdf6 0%, #fff2d6 100%);
       border: 8px solid var(--gold-mid);
@@ -389,6 +394,45 @@
     .btn-giant-start:active {
       transform: translateY(6px);
       box-shadow: 0 4px 0 #1c660d;
+    }
+
+    .level-options {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 22px 0;
+    }
+
+    .level-option {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 120px;
+      padding: 16px 10px;
+      border: 5px solid var(--gold-light);
+      border-radius: 26px;
+      background: linear-gradient(180deg, #fff8d8, #ffe69a);
+      box-shadow: 0 7px 0 #c98714, 0 12px 20px rgba(0,0,0,0.2);
+      color: #633b13;
+      font-family: 'Fredoka', sans-serif;
+      cursor: pointer;
+      transition: transform 0.12s, box-shadow 0.12s;
+    }
+
+    .level-option strong {
+      font-size: clamp(1.45rem, 3vw, 2rem);
+    }
+
+    .level-option span {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .level-option:active {
+      transform: translateY(4px);
+      box-shadow: 0 3px 0 #c98714;
     }
 
     @keyframes pulseBtn {
@@ -984,6 +1028,19 @@
     }
 
     @media (max-width: 600px) {
+      .level-options {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        margin: 16px 0;
+      }
+      .level-option {
+        min-height: 76px;
+        flex-direction: row;
+        gap: 14px;
+      }
+    }
+
+    @media (max-width: 600px) {
       #top-hud {
         left: 8px;
         right: 108px;
@@ -1162,6 +1219,36 @@
     </div>
   </div>
 
+  <!-- SELECCIÓN DE NIVEL -->
+  <div class="overlay hidden" id="level-select-screen">
+    <div class="story-card">
+      <div class="title-ribbon">
+        <h1>Elige tu nivel</h1>
+      </div>
+      <p class="subtitle-tag">¿Cuántos años tienes?</p>
+
+      <div class="level-options">
+        <button type="button" class="level-option" data-stop-count="2" aria-label="Nivel 3 años, 2 paradas">
+          <strong>3 años</strong>
+          <span>2 paradas</span>
+        </button>
+        <button type="button" class="level-option" data-stop-count="3" aria-label="Nivel 4 años, 3 paradas">
+          <strong>4 años</strong>
+          <span>3 paradas</span>
+        </button>
+        <button type="button" class="level-option" data-stop-count="5" aria-label="Nivel 5 años, 5 paradas">
+          <strong>5 años</strong>
+          <span>5 paradas</span>
+        </button>
+      </div>
+
+      <button type="button" class="btn-back-home" id="btn-level-back">
+        <span>⬅️</span>
+        <span>Volver</span>
+      </button>
+    </div>
+  </div>
+
   <!-- MODAL DE TABLET + SEMÁFORO DEL BOSQUE -->
   <div class="overlay hidden" id="tablet-modal">
     <div class="encounter-layout">
@@ -1239,7 +1326,7 @@
       </div>
 
       <div class="stats-row">
-        <div class="stat-badge">🛡️ 5 / 5 Mensajes resueltos</div>
+        <div class="stat-badge">🛡️ <span id="final-stop-count">5 / 5</span> Mensajes resueltos</div>
         <div class="stat-badge">⭐ <span id="final-stars">0</span> Estrellas y flores</div>
       </div>
 
@@ -1797,6 +1884,7 @@
   // Estado del juego
   let gameState = 'START'; // START, EXPLORING, MODAL, WALKING_HOME, HUGGING, VICTORY
   let currentStopIndex = 0;
+  let stopLimit = STOPS.length;
   let starsCollected = 0;
   let cameraX = 0;
   let worldTime = 0;
@@ -2924,7 +3012,7 @@
     updateProgressHUD(currentStopIndex + 1);
     currentStopIndex++;
 
-    if (currentStopIndex >= STOPS.length) {
+    if (currentStopIndex >= stopLimit) {
       // ¡Última parada superada! Caminar alegremente hasta la casita de la Abuelita
       gameState = 'WALKING_HOME';
       player.autoWalkTarget = HUG_STOP_X;
@@ -2961,6 +3049,7 @@
     document.getElementById('bottom-controls').style.display = 'none';
     document.getElementById('walk-hint').style.display = 'none';
     document.getElementById('final-stars').textContent = starsCollected;
+    document.getElementById('final-stop-count').textContent = `${stopLimit} / ${stopLimit}`;
 
     spawnConfetti();
     SFX.victory();
@@ -2980,6 +3069,7 @@
 
   function updateProgressHUD(completedCount) {
     document.querySelectorAll('.stop-dot').forEach((dot, i) => {
+      dot.hidden = i >= stopLimit;
       dot.classList.remove('active', 'done');
       if (i < completedCount) {
         dot.classList.add('done');
@@ -2992,8 +3082,13 @@
       }
     });
     document.querySelectorAll('.track-line').forEach((line, i) => {
+      line.hidden = i >= stopLimit - 1;
       line.classList.toggle('done', i < completedCount);
     });
+    document.getElementById('progress-track').setAttribute(
+      'aria-label',
+      `Progreso del camino: ${completedCount} de ${stopLimit} paradas`
+    );
   }
 
   /* ============================================================================
@@ -3080,7 +3175,7 @@
       });
 
       // Comprobar llegada a la siguiente parada
-      if (gameState === 'EXPLORING' && currentStopIndex < STOPS.length) {
+      if (gameState === 'EXPLORING' && currentStopIndex < stopLimit) {
         const nextStop = STOPS[currentStopIndex];
         if (player.x >= nextStop.x - 24) {
           player.x = nextStop.x - 24;
@@ -3142,7 +3237,7 @@
     drawGroundAndPath(groundY);
     drawGrandmaCottage(groundY);
 
-    STOPS.forEach((s, i) => drawStopSignpost(s, i, groundY));
+    STOPS.slice(0, stopLimit).forEach((s, i) => drawStopSignpost(s, i, groundY));
     drawCollectibles(groundY);
     drawGrandma(groundY);
     drawCaperucita(groundY);
@@ -3189,11 +3284,30 @@
     updateProgressHUD(0);
   }
 
-  function startNewGame() {
+  function showLevelSelection() {
+    stopVoice();
+    gameState = 'START';
+    keys.left = false;
+    keys.right = false;
+    touchRight = false;
+    touchLeft = false;
+
+    document.getElementById('start-screen').classList.add('hidden');
+    document.getElementById('victory-screen').classList.add('hidden');
+    modalEl.classList.add('hidden');
+    document.getElementById('hud-actions').style.display = 'none';
+    document.getElementById('bottom-controls').style.display = 'none';
+    document.getElementById('walk-hint').style.display = 'none';
+    document.getElementById('level-select-screen').classList.remove('hidden');
+  }
+
+  function startNewGame(selectedStopLimit) {
+    stopLimit = selectedStopLimit;
     initAudio();
     resetGameToInitialState();
 
     document.getElementById('start-screen').classList.add('hidden');
+    document.getElementById('level-select-screen').classList.add('hidden');
     document.getElementById('victory-screen').classList.add('hidden');
     modalEl.classList.add('hidden');
     document.getElementById('hud-actions').style.display = 'flex';
@@ -3217,6 +3331,7 @@
 
     document.getElementById('victory-screen').classList.add('hidden');
     modalEl.classList.add('hidden');
+    document.getElementById('level-select-screen').classList.add('hidden');
     document.getElementById('hud-actions').style.display = 'none';
     document.getElementById('bottom-controls').style.display = 'none';
     document.getElementById('walk-hint').style.display = 'none';
@@ -3232,8 +3347,15 @@
   document.getElementById('win-hunter').innerHTML = createMedallionSVG('hunter');
 
   // Botones de inicio, reinicio, volver a portada y sonido
-  document.getElementById('btn-start-game').addEventListener('click', startNewGame);
-  document.getElementById('btn-play-again').addEventListener('click', startNewGame);
+  document.getElementById('btn-start-game').addEventListener('click', showLevelSelection);
+  document.querySelectorAll('#level-select-screen [data-stop-count]').forEach((button) => {
+    button.addEventListener('click', () => startNewGame(Number(button.dataset.stopCount)));
+  });
+  document.getElementById('btn-level-back').addEventListener('click', () => {
+    document.getElementById('level-select-screen').classList.add('hidden');
+    document.getElementById('start-screen').classList.remove('hidden');
+  });
+  document.getElementById('btn-play-again').addEventListener('click', showLevelSelection);
   document.querySelectorAll('#btn-back-home, #btn-home').forEach((button) => {
     button.addEventListener('click', returnToStartScreen);
   });
@@ -3278,7 +3400,7 @@
     if (!touchRight) return;
     touchRight = false;
     btnWalk.classList.remove('pressed');
-    if (isTapCheck && gameState === 'EXPLORING' && currentStopIndex < STOPS.length) {
+    if (isTapCheck && gameState === 'EXPLORING' && currentStopIndex < stopLimit) {
       if (performance.now() - walkPressTime < 350) {
         player.autoWalkTarget = STOPS[currentStopIndex].x;
       }
@@ -3319,7 +3441,7 @@
 
     if (tapY < getGroundY() - 120) {
       triggerJump();
-    } else if (tapX >= playerScreenX - 20 && currentStopIndex < STOPS.length) {
+    } else if (tapX >= playerScreenX - 20 && currentStopIndex < stopLimit) {
       player.autoWalkTarget = STOPS[currentStopIndex].x;
     }
   });

@@ -20,12 +20,12 @@ Las situaciones trabajadas incluyen:
 
 ## Cómo jugar
 
-1. Pulsa **Empezar aventura**.
-2. Camina por el bosque hasta cada señal.
+1. Pulsa **Empezar aventura** y elige el nivel: **3 años** (2 paradas), **4 años** (3 paradas) o **5 años** (las 5 paradas).
+2. Camina por el bosque hasta cada señal del nivel elegido.
 3. Escucha o lee el mensaje recibido en la tablet.
 4. Elige rojo, amarillo o verde en el Semáforo del Bosque.
 5. Recoge estrellas y flores al saltar por el camino.
-6. Resuelve las cinco paradas y ayuda a Caperucita a llegar a casa de la Abuelita.
+6. Completa las paradas del nivel y ayuda a Caperucita a llegar a casa de la Abuelita.
 
 Al finalizar la partida se muestran los mensajes resueltos y los objetos recogidos.
 
