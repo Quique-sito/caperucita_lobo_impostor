@@ -33,7 +33,7 @@ Al finalizar la partida se muestran los mensajes resueltos y los objetos recogid
 
 ### Pantalla táctil
 
-- **Caminar**: mantiene pulsado el botón o haz una pulsación breve para avanzar hasta la siguiente parada.
+- **Caminar**: una pulsación breve da un paso; mantén pulsado el botón para seguir caminando y suéltalo para parar.
 - **Atrás**: mantiene pulsado el botón de flecha izquierda.
 - **Saltar**: pulsa el botón correspondiente o toca la parte superior del bosque.
 - **Semáforo**: pulsa rojo, amarillo o verde según la decisión.

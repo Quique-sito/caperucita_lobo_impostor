@@ -2456,6 +2456,7 @@
   const keys = { left: false, right: false };
   let touchRight = false;
   let touchLeft = false;
+  const WALK_STEP_DISTANCE = 75;
 
   // Coleccionables (estrellas doradas y flores mágicas por el camino)
   let collectibles = [];
@@ -3948,15 +3949,18 @@
   btnGreen.addEventListener('click', () => handleSemaphoreChoice('green'));
   btnContinue.addEventListener('click', closeModalAndContinue);
 
-  // Botón CAMINAR (un toque avanza solo hasta la siguiente parada; mantener pulsado camina continuo)
+  // Botón CAMINAR (un toque da un paso; mantener pulsado camina continuo)
   const btnWalk = document.getElementById('btn-walk');
   let walkPressTime = 0;
+  let walkStartX = 0;
 
   btnWalk.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     initAudio();
     touchRight = true;
     walkPressTime = performance.now();
+    walkStartX = player.x;
+    player.autoWalkTarget = null;
     btnWalk.classList.add('pressed');
   });
 
@@ -3966,7 +3970,10 @@
     btnWalk.classList.remove('pressed');
     if (isTapCheck && gameState === 'EXPLORING' && currentStopIndex < stopLimit) {
       if (performance.now() - walkPressTime < 350) {
-        player.autoWalkTarget = STOPS[currentStopIndex].x;
+        player.autoWalkTarget = Math.min(
+          walkStartX + WALK_STEP_DISTANCE,
+          STOPS[currentStopIndex].x - 24
+        );
       }
     }
   }
