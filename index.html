@@ -1,0 +1,3244 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Caperucita Roja: El Lobo Impostor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --gold-light: #ffe787;
+      --gold-mid: #f5b935;
+      --gold-dark: #b67312;
+      --wood-light: #b97a45;
+      --wood-mid: #8b5224;
+      --wood-dark: #583112;
+      --red-cap: #e53138;
+      --red-dark: #a91820;
+      --green-safe: #59c93c;
+      --green-dark: #2c7e1a;
+      --yellow-hint: #ffd43b;
+      --cream: #fff9ec;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Fredoka', 'Nunito', system-ui, sans-serif;
+      background: #7bc7ef;
+      touch-action: manipulation;
+    }
+
+    #game-wrapper {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    #world-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* ================= HUD SUPERIOR ================= */
+    #top-hud {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .hud-pill {
+      pointer-events: auto;
+      background: linear-gradient(180deg, #fffdf5 0%, #fcecc9 100%);
+      border: 4px solid var(--gold-mid);
+      box-shadow: 0 6px 0 var(--gold-dark), 0 10px 20px rgba(0, 0, 0, 0.22);
+      border-radius: 999px;
+      padding: 6px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #5c3214;
+      font-weight: 700;
+      font-size: 1.25rem;
+    }
+
+    #progress-track {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+    }
+
+    .stop-dot {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #e7d8b9, #cbb78e);
+      border: 3px solid #a98b54;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      transition: transform 0.35s cubic-bezier(.34,1.56,.64,1), background 0.3s;
+      position: relative;
+    }
+
+    .stop-dot.active {
+      background: linear-gradient(180deg, #fff29a, #ffbe2e);
+      border-color: #d97c00;
+      transform: scale(1.18);
+      box-shadow: 0 0 14px rgba(255, 200, 40, 0.9);
+    }
+
+    .stop-dot.done {
+      background: linear-gradient(180deg, #8ef067, #3cb829);
+      border-color: #1f7412;
+      color: white;
+    }
+
+    .track-line {
+      width: 18px;
+      height: 5px;
+      border-radius: 4px;
+      background: #d5be90;
+    }
+    .track-line.done {
+      background: #4bc532;
+    }
+
+    .cottage-goal-icon {
+      font-size: 1.65rem;
+      margin-left: 2px;
+      filter: drop-shadow(0 2px 2px rgba(0,0,0,0.2));
+    }
+
+    .icon-btn {
+      pointer-events: auto;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 4px solid var(--gold-mid);
+      background: linear-gradient(180deg, #fffdf5 0%, #fae6b6 100%);
+      box-shadow: 0 5px 0 var(--gold-dark), 0 8px 16px rgba(0,0,0,0.22);
+      font-size: 1.6rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s;
+    }
+
+    .icon-btn:active {
+      transform: translateY(3px) scale(0.95);
+      box-shadow: 0 2px 0 var(--gold-dark);
+    }
+
+    /* ================= CONTROLES INFERIORES (INFANTIL) ================= */
+    #bottom-controls {
+      position: absolute;
+      bottom: 18px;
+      left: 20px;
+      right: 20px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .control-group {
+      display: flex;
+      gap: 14px;
+      pointer-events: auto;
+      align-items: center;
+    }
+
+    .big-play-btn {
+      font-family: 'Fredoka', sans-serif;
+      border: 5px solid var(--gold-light);
+      border-radius: 999px;
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-shadow: 0 3px 4px rgba(0,0,0,0.35);
+      transition: transform 0.12s, box-shadow 0.12s;
+    }
+
+    .btn-walk {
+      background: linear-gradient(180deg, #7be655 0%, #3fb524 65%, #2e8f19 100%);
+      box-shadow: 0 8px 0 #1e630f, 0 12px 24px rgba(0,0,0,0.28);
+      padding: 14px 30px;
+      font-size: 1.55rem;
+      min-width: 210px;
+      min-height: 76px;
+    }
+
+    .btn-walk:active, .btn-walk.pressed {
+      transform: translateY(5px);
+      box-shadow: 0 3px 0 #1e630f, 0 6px 12px rgba(0,0,0,0.22);
+    }
+
+    .btn-back {
+      background: linear-gradient(180deg, #ffc45e 0%, #e88e1d 100%);
+      box-shadow: 0 7px 0 #a35a08, 0 10px 20px rgba(0,0,0,0.24);
+      width: 72px;
+      height: 72px;
+      font-size: 1.9rem;
+    }
+
+    .btn-back:active {
+      transform: translateY(4px);
+      box-shadow: 0 3px 0 #a35a08;
+    }
+
+    .btn-jump {
+      background: linear-gradient(180deg, #5ccdff 0%, #1c91e6 75%, #126eb8 100%);
+      box-shadow: 0 8px 0 #0c4d85, 0 12px 24px rgba(0,0,0,0.28);
+      padding: 14px 26px;
+      font-size: 1.45rem;
+      min-height: 76px;
+    }
+
+    .btn-jump:active {
+      transform: translateY(5px);
+      box-shadow: 0 3px 0 #0c4d85;
+    }
+
+    .walk-hint-badge {
+      position: absolute;
+      bottom: 108px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 250, 232, 0.94);
+      border: 3px solid var(--gold-mid);
+      color: #5b3113;
+      padding: 8px 20px;
+      border-radius: 999px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.18);
+      pointer-events: none;
+      animation: floatBob 2s ease-in-out infinite;
+      z-index: 18;
+      white-space: nowrap;
+    }
+
+    @keyframes floatBob {
+      0%, 100% { transform: translate(-50%, 0); }
+      50% { transform: translate(-50%, -7px); }
+    }
+
+    /* ================= OVERLAYS (INICIO, TABLET + SEMÁFORO, FINAL) ================= */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 40;
+      padding: 16px;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    .overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Pantalla de Inicio */
+    #start-screen {
+      background: radial-gradient(circle at 50% 35%, rgba(255, 245, 200, 0.55), rgba(34, 78, 36, 0.72));
+      backdrop-filter: blur(4px);
+    }
+
+    .story-card {
+      background: linear-gradient(180deg, #fffdf6 0%, #fff2d6 100%);
+      border: 8px solid var(--gold-mid);
+      box-shadow: 0 12px 0 var(--gold-dark), 0 24px 60px rgba(0,0,0,0.45);
+      border-radius: 38px;
+      max-width: 740px;
+      width: 95%;
+      max-height: 94vh;
+      overflow-y: auto;
+      padding: 28px 30px;
+      text-align: center;
+      position: relative;
+      animation: popIn 0.5s cubic-bezier(.34,1.56,.64,1);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.75); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .title-ribbon {
+      display: inline-block;
+      background: linear-gradient(180deg, #ff5454 0%, #c91b22 100%);
+      color: #fff;
+      border: 4px solid var(--gold-light);
+      border-radius: 26px;
+      padding: 10px 28px;
+      box-shadow: 0 6px 0 #8a1015, 0 10px 20px rgba(0,0,0,0.22);
+      margin-bottom: 10px;
+    }
+
+    .title-ribbon h1 {
+      margin: 0;
+      font-size: clamp(1.65rem, 4vw, 2.55rem);
+      line-height: 1.1;
+      text-shadow: 0 3px 0 rgba(0,0,0,0.28);
+    }
+
+    .subtitle-tag {
+      color: #6f3c16;
+      font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+      margin: 6px 0 16px;
+      font-weight: 700;
+    }
+
+    .hero-cast {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin: 12px 0 22px;
+      flex-wrap: wrap;
+    }
+
+    .medallion-preview {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.22);
+      animation: gentleSwing 3s ease-in-out infinite;
+    }
+    .medallion-preview:nth-child(2) {
+      width: 136px;
+      height: 136px;
+      animation-delay: 0.4s;
+    }
+    .medallion-preview:nth-child(3) {
+      animation-delay: 0.8s;
+    }
+
+    @keyframes gentleSwing {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-6px) rotate(2deg); }
+    }
+
+    .btn-giant-start {
+      font-family: 'Fredoka', sans-serif;
+      background: linear-gradient(180deg, #87ee5d 0%, #3db822 65%, #2b9115 100%);
+      border: 6px solid var(--gold-light);
+      box-shadow: 0 10px 0 #1c660d, 0 18px 30px rgba(0,0,0,0.3);
+      color: white;
+      font-size: clamp(1.5rem, 3.5vw, 2.1rem);
+      font-weight: 700;
+      padding: 16px 48px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      text-shadow: 0 3px 5px rgba(0,0,0,0.35);
+      animation: pulseBtn 2s infinite;
+    }
+
+    .btn-giant-start:active {
+      transform: translateY(6px);
+      box-shadow: 0 4px 0 #1c660d;
+    }
+
+    @keyframes pulseBtn {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.045); }
+    }
+
+    /* ================= MODAL DE LA TABLET + SEMÁFORO ================= */
+    #tablet-modal {
+      background: rgba(24, 48, 28, 0.68);
+      backdrop-filter: blur(6px);
+    }
+
+    .encounter-layout {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      max-width: 1140px;
+      width: 100%;
+      max-height: 94vh;
+    }
+
+    /* Tablet de la Cesta de Caperucita */
+    .tablet-device {
+      flex: 1;
+      width: 100%;
+      max-width: 650px;
+      background: linear-gradient(145deg, #3c424d 0%, #20242c 100%);
+      border-radius: 36px;
+      padding: 18px;
+      border: 5px solid #6b7280;
+      box-shadow: 0 18px 45px rgba(0,0,0,0.48), inset 0 2px 6px rgba(255,255,255,0.2);
+      position: relative;
+      animation: tabletRise 0.45s cubic-bezier(.34,1.56,.64,1);
+    }
+
+    /* Correas rojas de lunares como la cesta del PDF */
+    .basket-strap {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 82px;
+      background-color: #d93036;
+      background-image: radial-gradient(#fff3d6 22%, transparent 25%);
+      background-size: 16px 16px;
+      border: 3px solid #96161c;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.35);
+      z-index: 3;
+    }
+    .basket-strap.left { left: -12px; }
+    .basket-strap.right { right: -12px; }
+
+    @keyframes tabletRise {
+      0% { transform: translateY(60px) scale(0.86); opacity: 0; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .tablet-screen {
+      background: linear-gradient(180deg, #dff5ff 0%, #fffdf5 35%, #fff6e0 100%);
+      border-radius: 24px;
+      padding: 18px 22px 20px;
+      border: 4px solid #7ec7f0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tablet-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+
+    .sender-info {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .sender-avatar {
+      width: 108px;
+      height: 108px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 6px 10px rgba(0,0,0,0.22));
+    }
+
+    /* Fondo suavemente atenuado mientras el personaje es una silueta misteriosa */
+    .medallion-bg.is-silhouette-bg {
+      filter: brightness(0.76) saturate(0.85);
+    }
+
+    /* Animación festiva al desvelar el personaje tras acertar */
+    .sender-avatar.revealed {
+      animation: avatarReveal 0.65s cubic-bezier(.34,1.56,.64,1);
+    }
+
+    @keyframes avatarReveal {
+      0% {
+        transform: scale(0.82) rotate(-8deg);
+        filter: brightness(1.45) drop-shadow(0 0 18px rgba(255, 224, 82, 0.95));
+      }
+      55% {
+        transform: scale(1.14) rotate(4deg);
+        filter: brightness(1.15) drop-shadow(0 0 14px rgba(255, 224, 82, 0.75));
+      }
+      100% {
+        transform: scale(1) rotate(0deg);
+        filter: drop-shadow(0 6px 10px rgba(0,0,0,0.22));
+      }
+    }
+
+    .sender-name-pill {
+      background: linear-gradient(180deg, #ffe787, #f5b935);
+      color: #5a2f0e;
+      border: 3px solid #c98316;
+      border-radius: 18px;
+      padding: 6px 16px;
+      font-size: clamp(1.1rem, 2.3vw, 1.45rem);
+      font-weight: 700;
+      box-shadow: 0 4px 0 #b67312;
+      display: inline-block;
+    }
+
+    .notif-label {
+      display: block;
+      font-size: 0.9rem;
+      color: #1c77b8;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .btn-speak {
+      background: linear-gradient(180deg, #5ccdff, #198be0);
+      border: 4px solid #d4f1ff;
+      box-shadow: 0 6px 0 #0e5894, 0 8px 14px rgba(0,0,0,0.2);
+      color: white;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      font-size: 2rem;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s;
+    }
+
+    .btn-speak:active {
+      transform: translateY(4px) scale(0.95);
+    }
+
+    .btn-speak.speaking {
+      animation: speakPulse 0.7s ease-in-out infinite;
+    }
+
+    @keyframes speakPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 6px 0 #0e5894, 0 0 0 0 rgba(48, 179, 255, 0.7); }
+      50% { transform: scale(1.08); box-shadow: 0 6px 0 #0e5894, 0 0 0 14px rgba(48, 179, 255, 0); }
+    }
+
+    .message-bubble {
+      background: #ffffff;
+      border: 4px solid #f2cf7e;
+      border-radius: 26px;
+      padding: 18px 22px;
+      min-height: 168px;
+      display: flex;
+      align-items: center;
+      font-size: clamp(1.2rem, 2.2vw, 1.55rem);
+      line-height: 1.38;
+      color: #3d2410;
+      font-weight: 700;
+      box-shadow: 0 6px 16px rgba(173, 120, 32, 0.14);
+      margin-bottom: 14px;
+      position: relative;
+    }
+
+    .message-bubble-text {
+      width: 100%;
+    }
+
+    .message-bubble .hl {
+      color: #c9242b;
+      background: #fff1c2;
+      padding: 1px 6px;
+      border-radius: 8px;
+    }
+
+    .message-bubble .hl-safe {
+      color: #1f7b16;
+      background: #e3fbd7;
+      padding: 1px 6px;
+      border-radius: 8px;
+    }
+
+    /* Pictogramas de apoyo visual para Infantil */
+    .visual-clues {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .clue-chip {
+      background: linear-gradient(180deg, #fffdf7, #f9e8c3);
+      border: 3px solid #e6b85c;
+      border-radius: 20px;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #613514;
+      box-shadow: 0 3px 0 #d9a745;
+    }
+
+    .clue-chip .clue-emoji {
+      font-size: 1.55rem;
+      line-height: 1;
+    }
+
+    /* Burbuja de pista / retroalimentación del Cazador (espacio reservado fijo) */
+    .feedback-banner {
+      display: flex;
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.95);
+      margin-top: 12px;
+      border-radius: 22px;
+      padding: 12px 16px;
+      min-height: 112px;
+      border: 4px solid transparent;
+      align-items: center;
+      gap: 12px;
+      transition: opacity 0.25s ease, transform 0.3s cubic-bezier(.34,1.56,.64,1);
+    }
+
+    .feedback-banner.show {
+      visibility: visible;
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+
+    .feedback-banner.hint {
+      background: linear-gradient(180deg, #fff9d6, #ffea94);
+      border: 4px solid #eab01e;
+      color: #623c06;
+    }
+
+    .feedback-banner.retry {
+      background: linear-gradient(180deg, #ffe7e2, #ffc8bc);
+      border: 4px solid #e04d3a;
+      color: #701a11;
+    }
+
+    .feedback-banner.win {
+      background: linear-gradient(180deg, #e5ffd8, #baf5a0);
+      border: 4px solid #44b526;
+      color: #17540a;
+    }
+
+    .feedback-mini-avatar {
+      width: 68px;
+      height: 68px;
+      flex-shrink: 0;
+    }
+
+    .feedback-text {
+      font-size: clamp(1rem, 2vw, 1.22rem);
+      font-weight: 700;
+      line-height: 1.3;
+      flex: 1;
+    }
+
+    .btn-next-stop {
+      font-family: 'Fredoka', sans-serif;
+      background: linear-gradient(180deg, #7be655, #34a81c);
+      border: 4px solid #fff0a8;
+      box-shadow: 0 6px 0 #1e6b0d;
+      color: white;
+      font-size: 1.25rem;
+      font-weight: 700;
+      padding: 10px 22px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      animation: pulseBtn 1.6s infinite;
+    }
+
+    /* ================= SEMÁFORO DEL BOSQUE 3D ================= */
+    .traffic-light-wood {
+      width: 192px;
+      flex-shrink: 0;
+      background: linear-gradient(90deg, #6e3d18 0%, #a56431 28%, #be7b42 52%, #925425 80%, #5c3111 100%);
+      border: 5px solid #4d280d;
+      border-radius: 44px;
+      padding: 16px 14px;
+      box-shadow: 0 16px 36px rgba(0,0,0,0.48), inset 0 6px 10px rgba(255,214,160,0.35), inset 0 -8px 14px rgba(45,20,5,0.45);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      animation: popIn 0.5s cubic-bezier(.34,1.56,.64,1);
+    }
+
+    /* Textura sutil de vetas de madera */
+    .traffic-light-wood::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border-radius: 36px;
+      background: repeating-linear-gradient(
+        90deg,
+        transparent 0px,
+        transparent 14px,
+        rgba(60, 28, 8, 0.14) 15px,
+        transparent 18px
+      );
+      pointer-events: none;
+    }
+
+    /* Hojitas en el tronco del semáforo */
+    .wood-leaf {
+      position: absolute;
+      font-size: 2.1rem;
+      filter: drop-shadow(0 4px 4px rgba(0,0,0,0.3));
+      pointer-events: none;
+    }
+    .wood-leaf.l1 { left: -24px; top: 55px; transform: rotate(-45deg); }
+    .wood-leaf.l2 { right: -24px; top: 92px; transform: rotate(35deg) scaleX(-1); }
+    .wood-leaf.l3 { left: -22px; bottom: 88px; transform: rotate(-35deg); }
+    .wood-leaf.l4 { right: -22px; bottom: 52px; transform: rotate(45deg) scaleX(-1); }
+
+    .traffic-title {
+      background: linear-gradient(180deg, #fff5cc, #f5c349);
+      color: #5c3010;
+      border: 3px solid #9e6312;
+      border-radius: 999px;
+      padding: 3px 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      z-index: 2;
+      box-shadow: 0 3px 0 #7a4909;
+      text-align: center;
+    }
+
+    .light-btn {
+      position: relative;
+      z-index: 2;
+      width: 132px;
+      height: 132px;
+      border-radius: 50%;
+      border: 8px solid var(--gold-mid);
+      box-shadow:
+        inset 0 8px 16px rgba(255,255,255,0.45),
+        inset 0 -10px 18px rgba(0,0,0,0.32),
+        0 8px 0 var(--gold-dark),
+        0 12px 22px rgba(0,0,0,0.42);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: transform 0.16s cubic-bezier(.34,1.56,.64,1), filter 0.25s, box-shadow 0.25s;
+      padding: 0;
+    }
+
+    .light-btn:hover {
+      transform: scale(1.06);
+    }
+
+    .light-btn:active {
+      transform: scale(0.95) translateY(3px);
+    }
+
+    .light-btn .light-icon {
+      font-size: 3.1rem;
+      line-height: 1;
+      filter: drop-shadow(0 4px 5px rgba(0,0,0,0.3));
+    }
+
+    .light-btn .light-caption {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 2px 3px rgba(0,0,0,0.55);
+      letter-spacing: 0.3px;
+    }
+
+    .light-red {
+      background: radial-gradient(circle at 38% 32%, #ff7070 0%, #e52525 58%, #9e0e14 100%);
+    }
+    .light-yellow {
+      background: radial-gradient(circle at 38% 32%, #fff38a 0%, #f5be1d 60%, #b57c04 100%);
+    }
+    .light-yellow .light-caption {
+      color: #5e3604;
+      text-shadow: 0 1px 0 rgba(255,255,255,0.7);
+    }
+    .light-green {
+      background: radial-gradient(circle at 38% 32%, #9df76b 0%, #44bc26 58%, #217310 100%);
+    }
+
+    /* Estados de encendido y apagado (como los 3 semáforos generados) */
+    .light-btn.dimmed {
+      filter: brightness(0.45) saturate(0.75);
+      transform: scale(0.96);
+    }
+
+    .light-btn.lit-red {
+      filter: brightness(1.18);
+      box-shadow:
+        0 0 34px 12px rgba(255, 65, 54, 0.9),
+        inset 0 6px 18px rgba(255,255,255,0.7),
+        0 6px 0 var(--gold-dark);
+      transform: scale(1.07);
+    }
+
+    .light-btn.lit-yellow {
+      filter: brightness(1.18);
+      box-shadow:
+        0 0 34px 12px rgba(255, 217, 59, 0.95),
+        inset 0 6px 18px rgba(255,255,255,0.8),
+        0 6px 0 var(--gold-dark);
+      transform: scale(1.07);
+    }
+
+    .light-btn.lit-green {
+      filter: brightness(1.18);
+      box-shadow:
+        0 0 34px 12px rgba(102, 240, 74, 0.92),
+        inset 0 6px 18px rgba(255,255,255,0.75),
+        0 6px 0 var(--gold-dark);
+      transform: scale(1.07);
+    }
+
+    /* ================= PANTALLA FINAL DE CELEBRACIÓN ================= */
+    #victory-screen {
+      background: radial-gradient(circle at 50% 40%, rgba(255, 247, 194, 0.65), rgba(33, 92, 42, 0.78));
+      backdrop-filter: blur(4px);
+    }
+
+    .motto-box {
+      background: linear-gradient(180deg, #fff5b8, #ffd659);
+      border: 5px solid #d98d12;
+      border-radius: 26px;
+      padding: 14px 24px;
+      margin: 14px auto 20px;
+      font-size: clamp(1.3rem, 3vw, 1.85rem);
+      color: #6b340a;
+      font-weight: 700;
+      box-shadow: 0 6px 0 #b06c08;
+      max-width: 580px;
+    }
+
+    .stats-row {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      margin: 12px 0;
+      flex-wrap: wrap;
+    }
+
+    .stat-badge {
+      background: #fff;
+      border: 4px solid var(--gold-mid);
+      border-radius: 22px;
+      padding: 10px 20px;
+      font-size: 1.3rem;
+      color: #5e3212;
+      font-weight: 700;
+      box-shadow: 0 5px 0 var(--gold-dark);
+    }
+
+    .victory-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .btn-back-home {
+      font-family: 'Fredoka', sans-serif;
+      background: linear-gradient(180deg, #ffd166 0%, #f09d1f 70%, #d47c0c 100%);
+      border: 5px solid var(--gold-light);
+      box-shadow: 0 7px 0 #995505, 0 12px 22px rgba(0,0,0,0.22);
+      color: #ffffff;
+      font-size: clamp(1.15rem, 2.6vw, 1.5rem);
+      font-weight: 700;
+      padding: 11px 34px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.32);
+      transition: transform 0.12s, box-shadow 0.12s;
+    }
+
+    .btn-back-home:hover {
+      transform: scale(1.03);
+    }
+
+    .btn-back-home:active {
+      transform: translateY(4px);
+      box-shadow: 0 3px 0 #995505;
+    }
+
+    /* ================= RESPONSIVE PARA TABLETS Y PORTRAIT ================= */
+    @media (max-width: 860px) {
+      .encounter-layout {
+        flex-direction: column;
+        gap: 14px;
+        max-height: 96vh;
+      }
+      .tablet-device {
+        width: 100%;
+        padding: 12px;
+      }
+      .tablet-screen {
+        padding: 12px 14px;
+      }
+      .sender-avatar {
+        width: 78px;
+        height: 78px;
+      }
+      .message-bubble {
+        min-height: 132px;
+        padding: 14px 16px;
+      }
+      .feedback-banner {
+        min-height: 98px;
+        padding: 10px 12px;
+      }
+      .feedback-mini-avatar {
+        width: 54px;
+        height: 54px;
+      }
+      .traffic-light-wood {
+        width: 100%;
+        max-width: 560px;
+        flex-direction: row;
+        justify-content: space-evenly;
+        padding: 12px 16px;
+        border-radius: 36px;
+      }
+      .traffic-title, .wood-leaf {
+        display: none;
+      }
+      .light-btn {
+        width: 96px;
+        height: 96px;
+        border-width: 6px;
+      }
+      .light-btn .light-icon {
+        font-size: 2.3rem;
+      }
+      .light-btn .light-caption {
+        font-size: 0.78rem;
+      }
+      .btn-walk {
+        min-width: 160px;
+        padding: 12px 20px;
+        font-size: 1.3rem;
+        min-height: 66px;
+      }
+      .btn-jump {
+        padding: 12px 18px;
+        font-size: 1.25rem;
+        min-height: 66px;
+      }
+      .stop-dot {
+        width: 30px;
+        height: 30px;
+        font-size: 0.95rem;
+      }
+      .track-line {
+        width: 10px;
+      }
+    }
+
+    @media (max-height: 640px) {
+      .light-btn {
+        width: 102px;
+        height: 102px;
+      }
+      .light-btn .light-icon {
+        font-size: 2.4rem;
+      }
+      .sender-avatar {
+        width: 82px;
+        height: 82px;
+      }
+      .message-bubble {
+        min-height: 126px;
+        padding: 12px 16px;
+        font-size: 1.2rem;
+      }
+      .feedback-banner {
+        min-height: 92px;
+        padding: 8px 12px;
+      }
+      .feedback-mini-avatar {
+        width: 52px;
+        height: 52px;
+      }
+    }
+  </style>
+</head>
+<body>
+<div id="game-wrapper">
+  <canvas id="world-canvas"></canvas>
+
+  <!-- HUD SUPERIOR -->
+  <div id="top-hud">
+    <div class="hud-pill" id="star-counter" title="Estrellas y flores recogidas">
+      <span style="font-size:1.6rem;">⭐</span>
+      <span id="stars-num">0</span>
+    </div>
+
+    <div class="hud-pill" id="progress-track" aria-label="Progreso del camino">
+      <div class="stop-dot active" data-idx="0">1</div>
+      <div class="track-line" data-line="0"></div>
+      <div class="stop-dot" data-idx="1">2</div>
+      <div class="track-line" data-line="1"></div>
+      <div class="stop-dot" data-idx="2">3</div>
+      <div class="track-line" data-line="2"></div>
+      <div class="stop-dot" data-idx="3">4</div>
+      <div class="track-line" data-line="3"></div>
+      <div class="stop-dot" data-idx="4">5</div>
+      <span class="cottage-goal-icon">🏡</span>
+    </div>
+
+    <button class="icon-btn" id="btn-mute" title="Activar o silenciar sonido y voz">🔊</button>
+  </div>
+
+  <!-- AYUDA VISUAL FLOTANTE -->
+  <div class="walk-hint-badge" id="walk-hint" style="display:none;">
+    👇 ¡Toca <b>CAMINAR</b> para avanzar por el bosque!
+  </div>
+
+  <!-- CONTROLES INFERIORES -->
+  <div id="bottom-controls" style="display:none;">
+    <div class="control-group">
+      <button class="big-play-btn btn-back" id="btn-left" aria-label="Ir hacia atrás">⬅️</button>
+      <button class="big-play-btn btn-walk" id="btn-walk" aria-label="Caminar hacia delante">
+        <span>CAMINAR</span>
+        <span style="font-size:1.8rem;">➡️</span>
+      </button>
+    </div>
+    <div class="control-group">
+      <button class="big-play-btn btn-jump" id="btn-jump" aria-label="Saltar para coger estrellas">
+        <span style="font-size:1.7rem;">⭐</span>
+        <span>SALTAR</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- PANTALLA DE INICIO -->
+  <div class="overlay" id="start-screen">
+    <div class="story-card">
+      <div class="title-ribbon">
+        <h1>Caperucita Roja:<br>El Lobo Impostor</h1>
+      </div>
+      <p class="subtitle-tag">🌲 Aventura de Internet Seguro para Educación Infantil 🌲</p>
+
+      <div class="hero-cast">
+        <div class="medallion-preview" id="preview-wolf-grandma"></div>
+        <div class="medallion-preview" id="preview-red"></div>
+        <div class="medallion-preview" id="preview-grandma"></div>
+      </div>
+
+      <p style="color:#5c3314; font-size:1.15rem; margin:0 auto 22px; max-width:540px; line-height:1.4;">
+        Ayuda a Caperucita a caminar hasta la casa de la Abuelita.<br>
+        Usa el <b>Semáforo del Bosque</b> para descubrir las trampas del Lobo.
+      </p>
+
+      <button class="btn-giant-start" id="btn-start-game">
+        <span>▶</span>
+        <span>¡EMPEZAR AVENTURA!</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL DE TABLET + SEMÁFORO DEL BOSQUE -->
+  <div class="overlay hidden" id="tablet-modal">
+    <div class="encounter-layout">
+
+      <!-- Tablet de la Cesta -->
+      <div class="tablet-device">
+        <div class="basket-strap left"></div>
+        <div class="basket-strap right"></div>
+        <div class="tablet-screen">
+          <div class="tablet-topbar">
+            <div class="sender-info">
+              <div class="sender-avatar" id="modal-avatar"></div>
+              <div>
+                <span class="notif-label">📱 ¡Nuevo mensaje en la tablet!</span>
+                <div class="sender-name-pill" id="modal-sender-name">Personaje</div>
+              </div>
+            </div>
+            <button class="btn-speak" id="btn-replay-voice" title="Escuchar el mensaje otra vez">🔊</button>
+          </div>
+
+          <div class="message-bubble">
+            <div class="message-bubble-text" id="modal-message"></div>
+          </div>
+
+          <div class="visual-clues" id="modal-visual-clues"></div>
+
+          <div class="feedback-banner" id="modal-feedback">
+            <div class="feedback-mini-avatar" id="feedback-avatar"></div>
+            <div class="feedback-text" id="feedback-text"></div>
+            <button class="btn-next-stop" id="btn-continue" style="display:none;">¡SEGUIR! ➡️</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- El Semáforo del Bosque -->
+      <div class="traffic-light-wood" id="forest-semaphore">
+        <span class="wood-leaf l1">🌿</span>
+        <span class="wood-leaf l2">🌿</span>
+        <span class="wood-leaf l3">🍃</span>
+        <span class="wood-leaf l4">🍃</span>
+
+        <div class="traffic-title">SEMÁFORO DEL BOSQUE</div>
+
+        <button class="light-btn light-red" id="btn-light-red" aria-label="Rojo: Es una trampa del Lobo">
+          <span class="light-icon">✋</span>
+          <span class="light-caption">¡TRAMPA!</span>
+        </button>
+
+        <button class="light-btn light-yellow" id="btn-light-yellow" aria-label="Amarillo: Pedir pista al Cazador">
+          <span class="light-icon">🔍</span>
+          <span class="light-caption">¡PISTA!</span>
+        </button>
+
+        <button class="light-btn light-green" id="btn-light-green" aria-label="Verde: Es seguro">
+          <span class="light-icon">👍</span>
+          <span class="light-caption">¡SEGURO!</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PANTALLA DE CELEBRACIÓN FINAL -->
+  <div class="overlay hidden" id="victory-screen">
+    <div class="story-card">
+      <div class="title-ribbon" style="background:linear-gradient(180deg,#64d943,#2c9615);">
+        <h1>🎉 ¡MISIÓN CONSEGUIDA! 🎉</h1>
+      </div>
+      <p class="subtitle-tag">¡Caperucita llegó a salvo a la casita de la Abuelita!</p>
+
+      <div class="hero-cast">
+        <div class="medallion-preview" id="win-red"></div>
+        <div class="medallion-preview" id="win-grandma"></div>
+        <div class="medallion-preview" id="win-hunter"></div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-badge">🛡️ 5 / 5 Mensajes resueltos</div>
+        <div class="stat-badge">⭐ <span id="final-stars">0</span> Estrellas y flores</div>
+      </div>
+
+      <div class="motto-box">
+        🌟 «¡Piensa, para y pregunta a un mayor!» 🌟
+      </div>
+
+      <div class="victory-actions">
+        <button class="btn-giant-start" id="btn-play-again">
+          <span>🔄</span>
+          <span>¡JUGAR OTRA VEZ!</span>
+        </button>
+
+        <button class="btn-back-home" id="btn-back-home">
+          <span>🏠</span>
+          <span>Volver al Inicio</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ============================================================================
+     1. ILUSTRACIONES SVG ESTILO CUENTO 3D (MEDALLONES CON MARCO DORADO DEL PDF)
+     ============================================================================ */
+  let svgUid = 0;
+  function createMedallionSVG(characterKey, isSilhouette = false) {
+    const id = 'm' + (++svgUid);
+
+    const palettes = {
+      red:          { bg1: '#ff9cb1', bg2: '#d95d79' },
+      grandma:      { bg1: '#7dd4c8', bg2: '#3f8c85' },
+      wolf:         { bg1: '#7bd4ff', bg2: '#2983c7' },
+      wolfGrandma:  { bg1: '#d8a6ff', bg2: '#8953b8' },
+      wolfRed:      { bg1: '#a8e05a', bg2: '#5b9420' },
+      hunter:       { bg1: '#ffe278', bg2: '#d6971a' }
+    };
+    const p = palettes[characterKey] || palettes.hunter;
+
+    let art = '';
+
+    if (characterKey === 'red') {
+      art = `
+        <!-- Caperucita Roja -->
+        <ellipse cx="100" cy="182" rx="64" ry="44" fill="#d41e27"/>
+        <path d="M58 164 Q100 185 142 164 L132 200 L68 200 Z" fill="#fff2d6"/>
+        <!-- Capucha exterior -->
+        <path d="M36 120 C34 45, 166 45, 164 120 C166 158, 146 172, 100 172 C54 172, 34 158, 36 120 Z" fill="url(#${id}-redhood)"/>
+        <path d="M48 118 C48 62, 152 62, 152 118 C152 152, 134 162, 100 162 C66 162, 48 152, 48 118 Z" fill="#7d1016"/>
+        <!-- Pelo castaño -->
+        <path d="M54 108 C54 68, 146 68, 146 108 C148 134, 140 150, 130 148 L70 148 C60 150, 52 134, 54 108 Z" fill="#6b3719"/>
+        <!-- Cara 3D cálida -->
+        <ellipse cx="100" cy="116" rx="42" ry="39" fill="url(#${id}-skin)"/>
+        <!-- Flequillo -->
+        <path d="M58 106 C64 74, 136 74, 142 106 C132 90, 114 86, 102 96 C92 84, 72 90, 58 106 Z" fill="#7a411f"/>
+        <!-- Mejillas sonrosadas -->
+        <ellipse cx="70" cy="126" rx="9" ry="5.5" fill="#ff8484" opacity="0.55"/>
+        <ellipse cx="130" cy="126" rx="9" ry="5.5" fill="#ff8484" opacity="0.55"/>
+        <!-- Ojos grandes estilo Pixar -->
+        <g>
+          <ellipse cx="81" cy="115" rx="11.5" ry="13" fill="#fff"/>
+          <ellipse cx="119" cy="115" rx="11.5" ry="13" fill="#fff"/>
+          <circle cx="82.5" cy="116" r="8.5" fill="#59280b"/>
+          <circle cx="117.5" cy="116" r="8.5" fill="#59280b"/>
+          <circle cx="83" cy="116.5" r="5" fill="#1a0b04"/>
+          <circle cx="117" cy="116.5" r="5" fill="#1a0b04"/>
+          <circle cx="79" cy="111.5" r="3.2" fill="#fff"/>
+          <circle cx="113" cy="111.5" r="3.2" fill="#fff"/>
+          <circle cx="86" cy="120" r="1.4" fill="#fff"/>
+          <circle cx="120" cy="120" r="1.4" fill="#fff"/>
+          <path d="M70 98 Q81 93 91 98" stroke="#5c2c12" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+          <path d="M109 98 Q119 93 130 98" stroke="#5c2c12" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+        </g>
+        <!-- Naricita y sonrisa -->
+        <ellipse cx="100" cy="125" rx="4.5" ry="3" fill="#f09973"/>
+        <path d="M87 136 Q100 147 113 136" stroke="#8f3822" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <!-- Lazo rojo -->
+        <ellipse cx="86" cy="166" rx="14" ry="8" fill="#ff3b43" stroke="#9e1218" stroke-width="2" transform="rotate(-12 86 166)"/>
+        <ellipse cx="114" cy="166" rx="14" ry="8" fill="#ff3b43" stroke="#9e1218" stroke-width="2" transform="rotate(12 114 166)"/>
+        <circle cx="100" cy="165" r="7" fill="#e5252d" stroke="#9e1218" stroke-width="2"/>
+      `;
+    } else if (characterKey === 'grandma') {
+      art = `
+        <!-- Abuelita de verdad -->
+        <!-- Chal tejido rosa -->
+        <ellipse cx="100" cy="184" rx="68" ry="42" fill="#d98386"/>
+        <path d="M46 164 Q100 192 154 164 L165 205 L35 205 Z" fill="#c76d72"/>
+        <path d="M84 168 L100 184 L116 168" fill="#f0d9b8"/>
+        <!-- Pelo blanco mullido -->
+        <circle cx="100" cy="96" r="54" fill="url(#${id}-silver)"/>
+        <circle cx="56" cy="108" r="24" fill="#ebe7e1"/>
+        <circle cx="144" cy="108" r="24" fill="#ebe7e1"/>
+        <circle cx="72" cy="64" r="24" fill="#f7f5f2"/>
+        <circle cx="128" cy="64" r="24" fill="#f7f5f2"/>
+        <!-- Cara cálida -->
+        <ellipse cx="100" cy="116" rx="43" ry="40" fill="url(#${id}-skin)"/>
+        <!-- Ondas de pelo en la frente -->
+        <path d="M56 96 C70 62, 100 66, 100 80 C100 66, 130 62, 144 96 C132 82, 114 80, 100 88 C86 80, 68 82, 56 96 Z" fill="#f5f3ef"/>
+        <!-- Mejillas y arruguitas dulces -->
+        <ellipse cx="70" cy="128" rx="9" ry="5.5" fill="#ff8f8f" opacity="0.5"/>
+        <ellipse cx="130" cy="128" rx="9" ry="5.5" fill="#ff8f8f" opacity="0.5"/>
+        <path d="M90 92 Q100 89 110 92" stroke="#d99a74" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        <!-- Ojos dulces -->
+        <ellipse cx="81" cy="115" rx="10.5" ry="11.5" fill="#fff"/>
+        <ellipse cx="119" cy="115" rx="10.5" ry="11.5" fill="#fff"/>
+        <circle cx="82" cy="116" r="7.5" fill="#592c11"/>
+        <circle cx="118" cy="116" r="7.5" fill="#592c11"/>
+        <circle cx="82" cy="116" r="4.3" fill="#1a0b04"/>
+        <circle cx="118" cy="116" r="4.3" fill="#1a0b04"/>
+        <circle cx="79" cy="112" r="2.8" fill="#fff"/>
+        <circle cx="115" cy="112" r="2.8" fill="#fff"/>
+        <!-- Cejas plateadas -->
+        <path d="M70 98 Q81 94 91 98" stroke="#b5ada4" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+        <path d="M109 98 Q119 94 130 98" stroke="#b5ada4" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+        <!-- Gafas doradas redondas -->
+        <circle cx="81" cy="116" r="17" fill="rgba(255,255,255,0.18)" stroke="#c78d1c" stroke-width="3.8"/>
+        <circle cx="119" cy="116" r="17" fill="rgba(255,255,255,0.18)" stroke="#c78d1c" stroke-width="3.8"/>
+        <path d="M98 115 Q100 112 102 115" stroke="#c78d1c" stroke-width="3.8" fill="none"/>
+        <!-- Nariz y sonrisa amable -->
+        <ellipse cx="100" cy="126" rx="5.5" ry="3.8" fill="#f09b75"/>
+        <path d="M86 138 Q100 148 114 138" stroke="#99422b" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <!-- Nudo del chal -->
+        <circle cx="100" cy="174" r="10" fill="#ba5e64"/>
+      `;
+    } else if (characterKey === 'hunter') {
+      art = `
+        <!-- Cazador / Leñador -->
+        <!-- Chaqueta marrón explorador -->
+        <ellipse cx="100" cy="186" rx="64" ry="40" fill="#7d4a22"/>
+        <path d="M78 156 L100 188 L122 156 Z" fill="#dfc48d"/>
+        <path d="M95 162 L105 162 L103 190 L97 190 Z" fill="#5e3717"/>
+        <!-- Pelo castaño -->
+        <circle cx="100" cy="108" r="46" fill="#5c3015"/>
+        <!-- Cara cálida -->
+        <ellipse cx="100" cy="118" rx="41" ry="38" fill="url(#${id}-skin)"/>
+        <!-- Flequillo bajo sombrero -->
+        <path d="M62 98 Q82 86 100 96 Q118 86 138 98 L138 82 L62 82 Z" fill="#5e3216"/>
+        <!-- Sombrero de explorador -->
+        <ellipse cx="100" cy="83" rx="62" ry="15" fill="#6b3e1b" stroke="#47260d" stroke-width="2.5"/>
+        <path d="M58 82 C60 44, 140 44, 142 82 Z" fill="url(#${id}-hat)"/>
+        <path d="M59 74 Q100 82 141 74 L142 82 Q100 90 58 82 Z" fill="#42220b"/>
+        <!-- Mejillas -->
+        <ellipse cx="70" cy="128" rx="8.5" ry="5" fill="#ff8484" opacity="0.5"/>
+        <ellipse cx="130" cy="128" rx="8.5" ry="5" fill="#ff8484" opacity="0.5"/>
+        <!-- Ojos nobles -->
+        <ellipse cx="81" cy="116" rx="11" ry="12" fill="#fff"/>
+        <ellipse cx="119" cy="116" rx="11" ry="12" fill="#fff"/>
+        <circle cx="82" cy="117" r="8" fill="#57290d"/>
+        <circle cx="118" cy="117" r="8" fill="#57290d"/>
+        <circle cx="82.5" cy="117" r="4.5" fill="#180a03"/>
+        <circle cx="117.5" cy="117" r="4.5" fill="#180a03"/>
+        <circle cx="79" cy="113" r="3" fill="#fff"/>
+        <circle cx="115" cy="113" r="3" fill="#fff"/>
+        <!-- Cejas expresivas -->
+        <path d="M70 100 Q81 95 92 100" stroke="#4f270e" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+        <path d="M108 100 Q119 95 130 100" stroke="#4f270e" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+        <!-- Nariz y sonrisa -->
+        <ellipse cx="100" cy="126" rx="5.5" ry="3.8" fill="#f09973"/>
+        <path d="M84 137 Q100 148 116 137" stroke="#87361f" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+      `;
+    } else {
+      // Base de Lobo (para 'wolf', 'wolfGrandma', 'wolfRed')
+      const isGrandma = characterKey === 'wolfGrandma';
+      const isRed = characterKey === 'wolfRed';
+
+      art = `
+        <!-- Cuello peludo -->
+        <ellipse cx="100" cy="184" rx="58" ry="38" fill="${isRed ? '#d41e27' : isGrandma ? '#cf767b' : '#4a4e57'}"/>
+        ${!isRed && !isGrandma ? '<path d="M82 155 Q100 190 118 155 Z" fill="#d9d2c5"/>' : ''}
+
+        <!-- Capucha roja si es Lobo disfrazado de Caperucita -->
+        ${isRed ? `<path d="M36 122 C34 40, 166 40, 164 122 C164 162, 145 176, 100 176 C55 176, 36 162, 36 122 Z" fill="url(#${id}-redhood)"/>` : ''}
+
+        <!-- Cofia de abuelita si es Lobo disfrazado de Abuelita -->
+        ${isGrandma ? `
+          <g fill="#f7e5cf" stroke="#d4b392" stroke-width="2">
+            <circle cx="62" cy="70" r="18"/>
+            <circle cx="80" cy="54" r="20"/>
+            <circle cx="100" cy="48" r="21"/>
+            <circle cx="120" cy="54" r="20"/>
+            <circle cx="138" cy="70" r="18"/>
+            <circle cx="52" cy="90" r="15"/>
+            <circle cx="148" cy="90" r="15"/>
+          </g>
+        ` : ''}
+
+        <!-- Orejas puntiagudas de lobo -->
+        <path d="M52 96 L44 40 L86 72 Z" fill="#4f545e" stroke="#31353d" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M54 88 L50 52 L77 74 Z" fill="#eba09b"/>
+        <path d="M148 96 L156 40 L114 72 Z" fill="#4f545e" stroke="#31353d" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M146 88 L150 52 L123 74 Z" fill="#eba09b"/>
+
+        <!-- Cabeza gris del lobo -->
+        <ellipse cx="100" cy="112" rx="46" ry="42" fill="url(#${id}-wolf)"/>
+        <!-- Pelaje crema de mejillas y hocico -->
+        <path d="M52 120 Q68 152 100 152 Q132 152 148 120 Q130 124 118 112 Q100 122 82 112 Q70 124 52 120 Z" fill="#e8dfcf"/>
+        <ellipse cx="100" cy="132" rx="26" ry="20" fill="#efe6d8"/>
+
+        <!-- Ojos pícaros del lobo -->
+        <ellipse cx="81" cy="108" rx="11" ry="12" fill="#fff"/>
+        <ellipse cx="119" cy="108" rx="11" ry="12" fill="#fff"/>
+        <circle cx="83" cy="109" r="7.5" fill="#b85a10"/>
+        <circle cx="117" cy="109" r="7.5" fill="#b85a10"/>
+        <circle cx="83" cy="109" r="4.5" fill="#170d06"/>
+        <circle cx="117" cy="109" r="4.5" fill="#170d06"/>
+        <circle cx="80" cy="105" r="2.7" fill="#fff"/>
+        <circle cx="114" cy="105" r="2.7" fill="#fff"/>
+
+        <!-- Cejas traviesas -->
+        <path d="M67 93 L92 99" stroke="#24272e" stroke-width="5" stroke-linecap="round"/>
+        <path d="M133 93 L108 99" stroke="#24272e" stroke-width="5" stroke-linecap="round"/>
+
+        <!-- Gafas doradas si va disfrazado -->
+        ${(isGrandma || isRed) ? `
+          <circle cx="81" cy="109" r="16.5" fill="rgba(255,255,255,0.16)" stroke="#d1931b" stroke-width="3.6"/>
+          <circle cx="119" cy="109" r="16.5" fill="rgba(255,255,255,0.16)" stroke="#d1931b" stroke-width="3.6"/>
+          <path d="M97.5 108 Q100 105 102.5 108" stroke="#d1931b" stroke-width="3.6" fill="none"/>
+        ` : ''}
+
+        <!-- Hocico negro brillante -->
+        <ellipse cx="100" cy="126" rx="12" ry="8.5" fill="#1b1d22"/>
+        <ellipse cx="96" cy="123" rx="4" ry="2.2" fill="#6d7280"/>
+        <!-- Sonrisa astuta + colmillo simpático -->
+        <path d="M80 138 Q100 150 122 138" stroke="#2b2725" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+        <polygon points="107,143 113,142 110,151" fill="#ffffff" stroke="#ccc" stroke-width="0.8"/>
+
+        <!-- Lazo rojo si es Lobo-Caperucita -->
+        ${isRed ? `
+          <ellipse cx="86" cy="168" rx="14" ry="8" fill="#ff3b43" stroke="#9e1218" stroke-width="2" transform="rotate(-10 86 168)"/>
+          <ellipse cx="114" cy="168" rx="14" ry="8" fill="#ff3b43" stroke="#9e1218" stroke-width="2" transform="rotate(10 114 168)"/>
+          <circle cx="100" cy="167" r="7" fill="#e5252d" stroke="#9e1218" stroke-width="2"/>
+        ` : ''}
+      `;
+    }
+
+    return `
+      <svg viewBox="0 0 200 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="${id}-bg" cx="40%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="${p.bg1}"/>
+            <stop offset="100%" stop-color="${p.bg2}"/>
+          </radialGradient>
+          <linearGradient id="${id}-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fff0a3"/>
+            <stop offset="45%" stop-color="#f5b832"/>
+            <stop offset="100%" stop-color="#b56c0d"/>
+          </linearGradient>
+          <radialGradient id="${id}-skin" cx="42%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#ffe1c4"/>
+            <stop offset="100%" stop-color="#f2b285"/>
+          </radialGradient>
+          <radialGradient id="${id}-redhood" cx="40%" cy="25%" r="70%">
+            <stop offset="0%" stop-color="#ff5454"/>
+            <stop offset="60%" stop-color="#d92128"/>
+            <stop offset="100%" stop-color="#8c0f15"/>
+          </radialGradient>
+          <radialGradient id="${id}-silver" cx="40%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="100%" stop-color="#d6cfc7"/>
+          </radialGradient>
+          <radialGradient id="${id}-wolf" cx="45%" cy="32%" r="68%">
+            <stop offset="0%" stop-color="#7c828f"/>
+            <stop offset="65%" stop-color="#4e535e"/>
+            <stop offset="100%" stop-color="#31353d"/>
+          </radialGradient>
+          <linearGradient id="${id}-hat" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#9e6231"/>
+            <stop offset="100%" stop-color="#5c3314"/>
+          </linearGradient>
+          <clipPath id="${id}-clip">
+            <circle cx="100" cy="100" r="84"/>
+          </clipPath>
+          ${isSilhouette ? `
+          <filter id="${id}-silhouette" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+            <feMorphology in="SourceAlpha" operator="dilate" radius="4" result="dilated"/>
+            <feFlood flood-color="#fff8dc" flood-opacity="1" result="outlineColor"/>
+            <feComposite in="outlineColor" in2="dilated" operator="in" result="outline"/>
+            <feFlood flood-color="#111116" flood-opacity="1" result="fillColor"/>
+            <feComposite in="fillColor" in2="SourceAlpha" operator="in" result="blackShape"/>
+            <feMerge>
+              <feMergeNode in="outline"/>
+              <feMergeNode in="blackShape"/>
+            </feMerge>
+          </filter>
+          ` : ''}
+        </defs>
+
+        <!-- Marco exterior dorado -->
+        <circle cx="100" cy="100" r="95" fill="url(#${id}-gold)" stroke="#8c5008" stroke-width="4"/>
+        <!-- Fondo de color -->
+        <circle class="medallion-bg${isSilhouette ? ' is-silhouette-bg' : ''}" cx="100" cy="100" r="84" fill="url(#${id}-bg)"/>
+        <!-- Personaje recortado (silueta negra con contorno o a todo color) -->
+        <g clip-path="url(#${id}-clip)">
+          <g${isSilhouette ? ` filter="url(#${id}-silhouette)"` : ''}>
+            ${art}
+          </g>
+        </g>
+        <!-- Brillo interior del marco dorado -->
+        <circle cx="100" cy="100" r="84" fill="none" stroke="rgba(255,244,190,0.65)" stroke-width="3.5"/>
+      </svg>
+    `;
+  }
+
+  /* ============================================================================
+     2. DATOS EXACTOS DE LAS 5 PARADAS DEL BOSQUE (EDUCACIÓN INFANTIL)
+     ============================================================================ */
+  const STOPS = [
+    {
+      id: 'wolf-unknown',
+      x: 780,
+      character: 'wolf',
+      senderName: 'Desconocido del Bosque',
+      isSafe: false, // ROJO
+      textHTML: '«¡Toma un <span class="hl">regalo gigante</span>! Solo dime tu <span class="hl">nombre</span> y el <span class="hl">teléfono de mamá o papá</span>.»',
+      speechText: '¡Toma un regalo gigante! Solo dime tu nombre y el teléfono de mamá o papá.',
+      voicePitch: 0.82,
+      voiceRate: 0.94,
+      clues: [
+        { emoji: '🎁', label: 'Regalo' },
+        { emoji: '📱', label: 'Teléfono' }
+      ],
+      hunterHint: '¡Ojo, Caperucita! Si alguien que no conoces te ofrece un regalo a cambio de tu nombre o teléfono, ¡es una trampa del Lobo!',
+      wrongMsg: '¡Uy, cuidado! Era el Lobo intentando engañarte con un regalo. ¡No damos nuestro nombre ni el teléfono! Prueba el color ROJO.',
+      winMsg: '¡Genial! ¡Has parado al Lobo! Nunca damos datos a cambio de regalos.'
+    },
+    {
+      id: 'hunter-real',
+      x: 1520,
+      character: 'hunter',
+      senderName: 'El Cazador',
+      isSafe: true, // VERDE
+      textHTML: '«¡Alto, Caperucita! Si alguien en la pantalla te pide <span class="hl">fotos, tu casa o tus secretos</span>, ¡es una trampa! <span class="hl-safe">Di que NO y avisa a un adulto</span>.»',
+      speechText: '¡Alto, Caperucita! Si alguien en la pantalla te pide fotos, tu casa o tus secretos, ¡es una trampa! Di que NO y avisa a un adulto.',
+      voicePitch: 0.94,
+      voiceRate: 0.96,
+      clues: [
+        { emoji: '🛡️', label: 'Consejo' },
+        { emoji: '👨‍👩‍👧', label: 'Avisar a un mayor' }
+      ],
+      hunterHint: '¡Soy yo, el Cazador! Fíjate bien: no te pido ninguna foto ni dirección, solo te doy un buen consejo para protegerte.',
+      wrongMsg: '¡Tranquila, Caperucita! Escucha bien: el Cazador no te pide datos ni fotos, ¡te está ayudando! Prueba el color VERDE.',
+      winMsg: '¡Bravo! El Cazador es de verdad y nos da un súper consejo de seguridad.'
+    },
+    {
+      id: 'wolf-red',
+      x: 2260,
+      character: 'wolfRed',
+      senderName: 'Una amiga nueva',
+      isSafe: false, // ROJO
+      textHTML: '«¡Hola! Soy tu amiga del bosque. Dime <span class="hl">dónde está la casa de tu abuelita</span> y vamos a jugar.»',
+      speechText: '¡Hola! Soy tu amiga del bosque. Dime dónde está la casa de tu abuelita y vamos a jugar.',
+      voicePitch: 0.88,
+      voiceRate: 0.95,
+      clues: [
+        { emoji: '🗺️', label: '¿Dónde está?' },
+        { emoji: '🏡', label: 'Casa de la abuelita' }
+      ],
+      hunterHint: '¡Mira esas orejas debajo de la capucha roja! Además te pregunta dónde está la casa de tu abuelita. ¡Es una trampa!',
+      wrongMsg: '¡Ay, era el Lobo disfrazado de Caperucita! Nunca decimos dónde vive nuestra familia. ¡Prueba con otro COLOR!',
+      winMsg: '¡Súper lista! Aunque lleve capucha roja, ¡era el Lobo impostor!'
+    },
+    {
+      id: 'wolf-grandma',
+      x: 3000,
+      character: 'wolfGrandma',
+      senderName: 'Tu abuelita',
+      isSafe: false, // ROJO
+      textHTML: '«¡Hola, Caperucita! Soy tu abuelita. ¿Me mandas una <span class="hl">foto tuya</span> y me dices <span class="hl">dónde vives</span>?»',
+      speechText: '¡Hola, Caperucita! Soy tu abuelita. ¿Me mandas una foto tuya y me dices dónde vives?',
+      voicePitch: 0.90,
+      voiceRate: 0.94,
+      clues: [
+        { emoji: '📸', label: 'Foto tuya' },
+        { emoji: '🏠', label: 'Dónde vives' }
+      ],
+      hunterHint: '¡Piensa bien! Tu abuelita ya sabe dónde vives y no necesita pedirte fotos por Internet. ¡Es un lobo disfrazado!',
+      wrongMsg: '¡Casi nos engaña! Tu abuelita nunca te pediría fotos ni dónde vives por la pantalla. ¡Toca otro color!',
+      winMsg: '¡Fantástico! ¡Desenmascaraste al Lobo disfrazado de Abuelita!'
+    },
+    {
+      id: 'grandma-real',
+      x: 3740,
+      character: 'grandma',
+      senderName: 'La Abuelita de verdad',
+      isSafe: true, // VERDE
+      textHTML: '«¡Hola, mi niña! ¿Recuerdas el <span class="hl-safe">pastel</span> que me dijiste que me ibas a traer? ¿Ese de <span class="hl-safe">fresas</span> que tu madre hace tan rico con tu ayuda? Tráemelo mañana como quedamos. <span class="hl-safe">Un abrazo</span>.»',
+      speechText: '¡Hola, mi niña! ¿Recuerdas el pastel que me dijiste que me ibas a traer? ¿Ese de fresas que tu madre hace tan rico con tu ayuda? Tráemelo mañana como quedamos. Un abrazo.',
+      voicePitch: 1.12,
+      voiceRate: 0.95,
+      clues: [
+        { emoji: '🍓', label: 'Pastel de fresas' },
+        { emoji: '🤗', label: 'Un abrazo' }
+      ],
+      hunterHint: '¡Fíjate bien! Solo tu Abuelita de verdad recuerda lo del pastel de fresas y además no te pide ningún dato ni foto. ¡Es segura!',
+      wrongMsg: '¡Espera, Caperucita! Esta sí es tu Abuelita de verdad: recuerda el pastel de fresas y no te pide fotos ni dónde vives. ¡Toca el color VERDE!',
+      winMsg: '¡SÍÍÍ! ¡Es la Abuelita de verdad! ¡Vamos corriendo a su casita!'
+    }
+  ];
+
+  const COTTAGE_X = 4320;
+  const GRANDMA_X = COTTAGE_X - 84;
+  const HUG_STOP_X = COTTAGE_X - 122;
+  const WORLD_END_X = 4680;
+
+  /* ============================================================================
+     3. AUDIO SINTETIZADO + NARRACIÓN EN ESPAÑOL (WEB SPEECH API)
+     ============================================================================ */
+  let audioCtx = null;
+  let isMuted = false;
+  let spanishVoice = null;
+
+  function initAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+  }
+
+  function loadSpanishVoice() {
+    if (!('speechSynthesis' in window)) return;
+    const voices = window.speechSynthesis.getVoices();
+    spanishVoice =
+      voices.find(v => v.lang === 'es-ES' && /google|monica|helena|lucia|laura|elena|jorge/i.test(v.name)) ||
+      voices.find(v => v.lang === 'es-ES') ||
+      voices.find(v => v.lang && v.lang.toLowerCase().startsWith('es')) ||
+      null;
+  }
+
+  if ('speechSynthesis' in window) {
+    loadSpanishVoice();
+    window.speechSynthesis.onvoiceschanged = loadSpanishVoice;
+  }
+
+  function stopVoice() {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    const speakBtn = document.getElementById('btn-replay-voice');
+    if (speakBtn) speakBtn.classList.remove('speaking');
+  }
+
+  function speak(text, opts = {}) {
+    if (isMuted || !('speechSynthesis' in window)) return;
+    stopVoice();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'es-ES';
+    if (spanishVoice) utter.voice = spanishVoice;
+    utter.pitch = opts.pitch || 1.06;
+    utter.rate = opts.rate || 0.96;
+    const speakBtn = document.getElementById('btn-replay-voice');
+    utter.onstart = () => {
+      if (speakBtn && opts.highlightBtn) speakBtn.classList.add('speaking');
+    };
+    utter.onend = utter.onerror = () => {
+      if (speakBtn) speakBtn.classList.remove('speaking');
+    };
+    window.speechSynthesis.speak(utter);
+  }
+
+  function playTone(freq, duration, type = 'sine', vol = 0.16, delay = 0) {
+    if (isMuted || !audioCtx) return;
+    const t = audioCtx.currentTime + delay;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t);
+    gain.gain.setValueAtTime(0.001, t);
+    gain.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(t);
+    osc.stop(t + duration + 0.02);
+  }
+
+  const SFX = {
+    star() {
+      playTone(880, 0.14, 'triangle', 0.16, 0);
+      playTone(1318, 0.22, 'sine', 0.14, 0.08);
+    },
+    jump() {
+      if (isMuted || !audioCtx) return;
+      const t = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(320, t);
+      osc.frequency.exponentialRampToValueAtTime(620, t + 0.16);
+      gain.gain.setValueAtTime(0.14, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + 0.2);
+    },
+    tabletPing() {
+      playTone(659, 0.14, 'sine', 0.18, 0);
+      playTone(880, 0.16, 'sine', 0.18, 0.12);
+      playTone(1046, 0.28, 'triangle', 0.16, 0.24);
+    },
+    hint() {
+      playTone(523, 0.15, 'triangle', 0.16, 0);
+      playTone(659, 0.22, 'triangle', 0.16, 0.12);
+    },
+    winStop() {
+      playTone(523, 0.14, 'triangle', 0.18, 0);
+      playTone(659, 0.14, 'triangle', 0.18, 0.1);
+      playTone(784, 0.16, 'triangle', 0.18, 0.2);
+      playTone(1046, 0.36, 'sine', 0.2, 0.3);
+    },
+    retry() {
+      playTone(340, 0.18, 'triangle', 0.16, 0);
+      playTone(270, 0.26, 'triangle', 0.16, 0.16);
+    },
+    hug() {
+      playTone(523, 0.24, 'sine', 0.16, 0);
+      playTone(659, 0.28, 'sine', 0.16, 0.14);
+      playTone(784, 0.36, 'triangle', 0.16, 0.28);
+    },
+    victory() {
+      const notes = [523, 659, 784, 1046, 784, 1046, 1318];
+      const times = [0, 0.12, 0.24, 0.38, 0.56, 0.68, 0.84];
+      notes.forEach((n, i) => playTone(n, 0.28, 'triangle', 0.18, times[i]));
+    }
+  };
+
+  /* ============================================================================
+     4. MOTOR DEL JUEGO Y MUNDO DEL BOSQUE (CANVAS 60 FPS)
+     ============================================================================ */
+  const canvas = document.getElementById('world-canvas');
+  const ctx = canvas.getContext('2d');
+
+  let viewW = window.innerWidth;
+  let viewH = window.innerHeight;
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  function resizeCanvas() {
+    viewW = window.innerWidth;
+    viewH = window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(viewW * dpr);
+    canvas.height = Math.floor(viewH * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  // Estado del juego
+  let gameState = 'START'; // START, EXPLORING, MODAL, WALKING_HOME, HUGGING, VICTORY
+  let currentStopIndex = 0;
+  let starsCollected = 0;
+  let cameraX = 0;
+  let worldTime = 0;
+  let hugTimer = 0;
+
+  // Jugadora: Caperucita
+  const player = {
+    x: 180,
+    y: 0, // altura sobre el suelo (0 = suelo, positivo = arriba)
+    vy: 0,
+    vx: 0,
+    facing: 1,
+    walkPhase: 0,
+    autoWalkTarget: null,
+    cheerTimer: 0
+  };
+
+  // Controles de entrada
+  const keys = { left: false, right: false };
+  let touchRight = false;
+  let touchLeft = false;
+
+  // Coleccionables (estrellas doradas y flores mágicas por el camino)
+  let collectibles = [];
+  let particles = [];
+  let hugHearts = [];
+  let confetti = [];
+  let forestTrees = [];
+  let clouds = [];
+  let fireflies = [];
+
+  function generateWorldDecor() {
+    collectibles = [];
+    const flowerColors = ['#ff6b8b', '#ffd43b', '#ff9248', '#b882ff', '#5cd6ff'];
+    for (let x = 350; x < COTTAGE_X - 160; x += 155) {
+      // No colocar encima exacto de una señal de parada
+      const nearStop = STOPS.some(s => Math.abs(s.x - x) < 95);
+      if (nearStop) continue;
+      const isStar = Math.random() > 0.42;
+      collectibles.push({
+        x,
+        yOffset: isStar ? (65 + Math.random() * 55) : 16,
+        type: isStar ? 'star' : 'flower',
+        color: flowerColors[Math.floor(Math.random() * flowerColors.length)],
+        collected: false,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+
+    forestTrees = [];
+    for (let x = -200; x < WORLD_END_X + 600; x += 190) {
+      forestTrees.push({
+        x: x + (Math.random() * 70 - 35),
+        scale: 0.78 + Math.random() * 0.55,
+        kind: Math.random() > 0.45 ? 'round' : 'pine',
+        hueShift: Math.random() * 14 - 7
+      });
+    }
+
+    clouds = [];
+    for (let i = 0; i < 12; i++) {
+      clouds.push({
+        x: i * 380 + Math.random() * 140,
+        y: 55 + Math.random() * 105,
+        scale: 0.7 + Math.random() * 0.65,
+        speed: 6 + Math.random() * 8
+      });
+    }
+
+    fireflies = [];
+    for (let i = 0; i < 28; i++) {
+      fireflies.push({
+        x: Math.random() * WORLD_END_X,
+        yRatio: 0.35 + Math.random() * 0.45,
+        phase: Math.random() * Math.PI * 2,
+        r: 2.5 + Math.random() * 3
+      });
+    }
+  }
+  generateWorldDecor();
+
+  function spawnSparkles(worldX, worldY, color = '#ffe052', count = 16) {
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+      const spd = 70 + Math.random() * 160;
+      particles.push({
+        x: worldX,
+        y: worldY,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 45,
+        life: 0.65 + Math.random() * 0.4,
+        maxLife: 1.0,
+        size: 6 + Math.random() * 7,
+        color
+      });
+    }
+  }
+
+  function spawnHugHeart() {
+    const midX = (HUG_STOP_X + GRANDMA_X) / 2;
+    const heartColors = ['#ff4d6d', '#ff758f', '#ff8fa3', '#ff5978'];
+    hugHearts.push({
+      x: midX + (Math.random() - 0.5) * 44,
+      y: getGroundY() - 108 - Math.random() * 20,
+      vx: (Math.random() - 0.5) * 26,
+      vy: -55 - Math.random() * 35,
+      size: 11 + Math.random() * 8,
+      life: 1.2 + Math.random() * 0.5,
+      maxLife: 1.7,
+      color: heartColors[Math.floor(Math.random() * heartColors.length)]
+    });
+  }
+
+  function spawnConfetti() {
+    confetti = [];
+    const colors = ['#ff4d6d', '#ffd43b', '#5ee649', '#4dc3ff', '#c77dff', '#ff922b'];
+    for (let i = 0; i < 120; i++) {
+      confetti.push({
+        x: Math.random() * viewW,
+        y: -Math.random() * viewH,
+        vx: (Math.random() - 0.5) * 90,
+        vy: 90 + Math.random() * 150,
+        w: 9 + Math.random() * 8,
+        h: 6 + Math.random() * 6,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 6,
+        color: colors[i % colors.length]
+      });
+    }
+  }
+
+  /* ================= DIBUJO DEL ESCENARIO Y PERSONAJES EN CANVAS ================= */
+  function getGroundY() {
+    return viewH * 0.77;
+  }
+
+  function drawSkyAndSun() {
+    const g = ctx.createLinearGradient(0, 0, 0, viewH * 0.8);
+    g.addColorStop(0, '#5ec4f7');
+    g.addColorStop(0.55, '#a8e4ff');
+    g.addColorStop(1, '#fff5c7');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, viewW, viewH);
+
+    // Sol cálido con rayos suaves
+    const sunX = viewW * 0.82 - cameraX * 0.03;
+    const sunY = viewH * 0.16;
+    const sunGlow = ctx.createRadialGradient(sunX, sunY, 16, sunX, sunY, 150);
+    sunGlow.addColorStop(0, 'rgba(255, 250, 200, 1)');
+    sunGlow.addColorStop(0.32, 'rgba(255, 232, 128, 0.85)');
+    sunGlow.addColorStop(1, 'rgba(255, 232, 128, 0)');
+    ctx.fillStyle = sunGlow;
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, 150, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Nubes esponjosas
+    clouds.forEach(c => {
+      const sx = ((c.x - cameraX * 0.12 + worldTime * c.speed) % (viewW + 450)) - 180;
+      ctx.save();
+      ctx.translate(sx, c.y);
+      ctx.scale(c.scale, c.scale);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+      ctx.beginPath();
+      ctx.arc(0, 0, 32, 0, Math.PI * 2);
+      ctx.arc(32, -10, 38, 0, Math.PI * 2);
+      ctx.arc(68, -2, 30, 0, Math.PI * 2);
+      ctx.arc(32, 12, 30, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+  }
+
+  function drawHills(groundY) {
+    // Colinas lejanas (parallax 0.2)
+    ctx.fillStyle = '#7ec971';
+    ctx.beginPath();
+    ctx.moveTo(0, groundY);
+    for (let x = 0; x <= viewW + 60; x += 40) {
+      const wx = x + cameraX * 0.2;
+      const y = groundY - 125 - Math.sin(wx * 0.0024) * 52 - Math.cos(wx * 0.0012) * 28;
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(viewW, viewH);
+    ctx.lineTo(0, viewH);
+    ctx.closePath();
+    ctx.fill();
+
+    // Colinas medias (parallax 0.45)
+    const hillGrad = ctx.createLinearGradient(0, groundY - 130, 0, groundY);
+    hillGrad.addColorStop(0, '#62ba4e');
+    hillGrad.addColorStop(1, '#3e8f2f');
+    ctx.fillStyle = hillGrad;
+    ctx.beginPath();
+    ctx.moveTo(0, groundY);
+    for (let x = 0; x <= viewW + 60; x += 30) {
+      const wx = x + cameraX * 0.45;
+      const y = groundY - 68 - Math.sin(wx * 0.0038 + 1.4) * 36;
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(viewW, viewH);
+    ctx.lineTo(0, viewH);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function drawForestTrees(groundY) {
+    forestTrees.forEach(t => {
+      const sx = t.x - cameraX * 0.72;
+      if (sx < -200 || sx > viewW + 200) return;
+      ctx.save();
+      ctx.translate(sx, groundY - 14);
+      ctx.scale(t.scale, t.scale);
+
+      // Tronco con sombreado 3D
+      const trGrad = ctx.createLinearGradient(-16, 0, 18, 0);
+      trGrad.addColorStop(0, '#6e3f1b');
+      trGrad.addColorStop(0.5, '#9e6232');
+      trGrad.addColorStop(1, '#572f11');
+      ctx.fillStyle = trGrad;
+      ctx.beginPath();
+      ctx.roundRect(-14, -108, 28, 114, 10);
+      ctx.fill();
+
+      if (t.kind === 'round') {
+        const c1 = `hsl(${108 + t.hueShift}, 58%, 42%)`;
+        const c2 = `hsl(${108 + t.hueShift}, 64%, 30%)`;
+        const fg = ctx.createRadialGradient(-18, -155, 14, 0, -135, 86);
+        fg.addColorStop(0, '#9be858');
+        fg.addColorStop(0.45, c1);
+        fg.addColorStop(1, c2);
+        ctx.fillStyle = fg;
+        ctx.beginPath();
+        ctx.arc(0, -142, 58, 0, Math.PI * 2);
+        ctx.arc(-40, -118, 42, 0, Math.PI * 2);
+        ctx.arc(40, -118, 42, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        const layers = [
+          { y: -90, w: 66, h: 68 },
+          { y: -135, w: 54, h: 62 },
+          { y: -175, w: 38, h: 52 }
+        ];
+        layers.forEach((l, idx) => {
+          ctx.fillStyle = idx === 2 ? '#59b83e' : idx === 1 ? '#3f992c' : '#2d7a1f';
+          ctx.beginPath();
+          ctx.moveTo(0, l.y - l.h);
+          ctx.quadraticCurveTo(l.w * 0.7, l.y - l.h * 0.25, l.w, l.y);
+          ctx.quadraticCurveTo(0, l.y + 12, -l.w, l.y);
+          ctx.quadraticCurveTo(-l.w * 0.7, l.y - l.h * 0.25, 0, l.y - l.h);
+          ctx.fill();
+        });
+      }
+      ctx.restore();
+    });
+  }
+
+  function drawGroundAndPath(groundY) {
+    // Césped superior
+    const grassGrad = ctx.createLinearGradient(0, groundY - 22, 0, viewH);
+    grassGrad.addColorStop(0, '#6ed446');
+    grassGrad.addColorStop(0.3, '#44a827');
+    grassGrad.addColorStop(1, '#266914');
+    ctx.fillStyle = grassGrad;
+    ctx.fillRect(0, groundY - 20, viewW, viewH - groundY + 20);
+
+    // Sendero dorado/tierra acogedor
+    const pathGrad = ctx.createLinearGradient(0, groundY - 6, 0, groundY + 56);
+    pathGrad.addColorStop(0, '#f7d89c');
+    pathGrad.addColorStop(0.55, '#e2b166');
+    pathGrad.addColorStop(1, '#ba833c');
+    ctx.fillStyle = pathGrad;
+    ctx.fillRect(0, groundY - 4, viewW, 54);
+
+    // Piedritas suaves en el sendero
+    ctx.fillStyle = 'rgba(255, 245, 220, 0.45)';
+    const startStone = Math.floor(cameraX / 95) * 95;
+    for (let wx = startStone - 95; wx < cameraX + viewW + 95; wx += 95) {
+      const sx = wx - cameraX;
+      ctx.beginPath();
+      ctx.ellipse(sx, groundY + 18 + (wx % 3) * 6, 16, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Borde de hierba mullida delante
+    ctx.fillStyle = '#5ac938';
+    const startTuft = Math.floor(cameraX / 60) * 60;
+    for (let wx = startTuft - 60; wx < cameraX + viewW + 60; wx += 60) {
+      const sx = wx - cameraX;
+      ctx.beginPath();
+      ctx.arc(sx, groundY + 54, 18, Math.PI, 0);
+      ctx.fill();
+    }
+  }
+
+  function drawStopSignpost(stop, idx, groundY) {
+    const sx = stop.x - cameraX;
+    if (sx < -140 || sx > viewW + 140) return;
+
+    const isCompleted = idx < currentStopIndex;
+    const isNext = idx === currentStopIndex;
+
+    ctx.save();
+    ctx.translate(sx, groundY);
+
+    // Poste de madera del bosque
+    ctx.fillStyle = '#75421b';
+    ctx.strokeStyle = '#47240a';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(-10, -118, 20, 120, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    // Placa circular dorada en la cima del poste
+    const bob = isNext ? Math.sin(worldTime * 4) * 5 : 0;
+    ctx.translate(0, -124 + bob);
+
+    if (isNext) {
+      // Halo mágico invitando a llegar
+      const glow = ctx.createRadialGradient(0, 0, 10, 0, 0, 56);
+      glow.addColorStop(0, 'rgba(255, 232, 95, 0.85)');
+      glow.addColorStop(1, 'rgba(255, 232, 95, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, 0, 56, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = isCompleted ? '#4bc932' : (isNext ? '#ffd23f' : '#d8c5a0');
+    ctx.strokeStyle = '#9c6311';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.arc(0, 0, 30, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Icono dentro de la señal
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 28px Fredoka, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(isCompleted ? '✓' : (isNext ? '📱' : (idx + 1)), 0, 2);
+
+    ctx.restore();
+  }
+
+  function drawGrandmaCottage(groundY) {
+    const sx = COTTAGE_X - cameraX;
+    if (sx < -360 || sx > viewW + 360) return;
+
+    ctx.save();
+    ctx.translate(sx, groundY + 6);
+
+    // Humo acogedor de la chimenea
+    for (let i = 0; i < 4; i++) {
+      const p = (worldTime * 0.65 + i * 0.25) % 1;
+      ctx.fillStyle = `rgba(255, 255, 255, ${(1 - p) * 0.65})`;
+      ctx.beginPath();
+      ctx.arc(88 + Math.sin(p * 6) * 14, -210 - p * 85, 10 + p * 18, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Chimenea
+    ctx.fillStyle = '#b5523b';
+    ctx.strokeStyle = '#6e2819';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.roundRect(70, -215, 36, 75, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    // Paredes cálidas de la casita
+    const wallGrad = ctx.createLinearGradient(-120, -140, 120, 0);
+    wallGrad.addColorStop(0, '#fff4d9');
+    wallGrad.addColorStop(1, '#f0cfa0');
+    ctx.fillStyle = wallGrad;
+    ctx.strokeStyle = '#854c21';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.roundRect(-120, -142, 240, 142, 16);
+    ctx.fill();
+    ctx.stroke();
+
+    // Vigas de madera
+    ctx.fillStyle = '#8b5224';
+    ctx.fillRect(-120, -142, 16, 142);
+    ctx.fillRect(104, -142, 16, 142);
+
+    // Tejado rojo/naranja de cuento
+    const roofGrad = ctx.createLinearGradient(0, -242, 0, -125);
+    roofGrad.addColorStop(0, '#f25c41');
+    roofGrad.addColorStop(1, '#b8291d');
+    ctx.fillStyle = roofGrad;
+    ctx.strokeStyle = '#751810';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(-148, -132);
+    ctx.quadraticCurveTo(0, -262, 148, -132);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Puerta redondeada acogedora
+    ctx.fillStyle = '#995724';
+    ctx.strokeStyle = '#5c300f';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.roundRect(-34, -88, 68, 88, [34, 34, 0, 0]);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#ffd54f';
+    ctx.beginPath();
+    ctx.arc(18, -42, 6, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Ventanas iluminadas cálidas
+    [-76, 76].forEach(wx => {
+      ctx.fillStyle = '#fff08a';
+      ctx.strokeStyle = '#7d461c';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(wx, -78, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(wx - 22, -78); ctx.lineTo(wx + 22, -78);
+      ctx.moveTo(wx, -100); ctx.lineTo(wx, -56);
+      ctx.stroke();
+    });
+
+    // Cartelito de "Casa de la Abuelita"
+    ctx.fillStyle = '#ffe585';
+    ctx.strokeStyle = '#9c6311';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(-64, -162, 128, 30, 12);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#5c3010';
+    ctx.font = 'bold 14px Fredoka, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('🏡 ABUELITA', 0, -147);
+
+    ctx.restore();
+  }
+
+  /* ================= DIBUJO 3D DE LA ABUELITA (MISMO TAMAÑO QUE CAPERUCITA) ================= */
+  function drawGrandma(groundY) {
+    const sx = GRANDMA_X - cameraX;
+    if (sx < -140 || sx > viewW + 140) return;
+
+    const isHugging = (gameState === 'HUGGING' || gameState === 'VICTORY');
+    const hugSway = isHugging ? Math.sin(worldTime * 4.5) * 0.04 : 0;
+    const wave = Math.sin(worldTime * 5.5) * 0.25;
+
+    ctx.save();
+    // Sombra en el suelo (igual que Caperucita)
+    ctx.fillStyle = 'rgba(40, 28, 10, 0.25)';
+    ctx.beginPath();
+    ctx.ellipse(sx, groundY + 4, 34, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.translate(sx, groundY);
+    if (isHugging) {
+      ctx.rotate(-0.07 + hugSway);
+    }
+
+    // Zapatitos marrones de la Abuelita (a la misma altura que Caperucita)
+    ctx.fillStyle = '#7d441e';
+    ctx.beginPath(); ctx.ellipse(-10, -2, 11, 6.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(10, -2, 11, 6.5, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Bastón de madera a su lado cuando no está abrazando
+    if (!isHugging) {
+      ctx.strokeStyle = '#7a4218';
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(28, 2);
+      ctx.lineTo(28, -48);
+      ctx.arc(22, -48, 6, 0, Math.PI, true);
+      ctx.stroke();
+    }
+
+    // Vestido floral cálido (altura de -10 a -64, igual que Caperucita)
+    ctx.fillStyle = '#c49072';
+    ctx.strokeStyle = '#99684c';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-27, -10);
+    ctx.lineTo(-15, -64);
+    ctx.lineTo(15, -64);
+    ctx.lineTo(27, -10);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Delantal crema con puntilla
+    ctx.fillStyle = '#fff5df';
+    ctx.strokeStyle = '#e0c79c';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(-16, -48, 32, 34, 10);
+    ctx.fill();
+    ctx.stroke();
+
+    // Chal rosa tejido sobre los hombros
+    ctx.fillStyle = '#d9787d';
+    ctx.beginPath();
+    ctx.ellipse(0, -61, 27, 15, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ba5e64';
+    ctx.beginPath();
+    ctx.arc(-4, -56, 6, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Brazo trasero saludando (o iniciando el abrazo)
+    if (!isHugging) {
+      ctx.save();
+      ctx.translate(-18, -56);
+      ctx.rotate(-0.65 + wave);
+      ctx.strokeStyle = '#d9787d';
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-16, -20); ctx.stroke();
+      ctx.fillStyle = '#ffdbb8';
+      ctx.beginPath(); ctx.arc(-18, -23, 6.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    } else {
+      // Brazo trasero rodeando a Caperucita por detrás
+      ctx.strokeStyle = '#c9686e';
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-14, -56);
+      ctx.quadraticCurveTo(-30, -56, -38, -48);
+      ctx.stroke();
+    }
+
+    // Pelo blanco mullido (centro en -96, radio ~32 -> misma altura total que Caperucita)
+    const hairGrad = ctx.createRadialGradient(-4, -104, 8, 0, -96, 36);
+    hairGrad.addColorStop(0, '#ffffff');
+    hairGrad.addColorStop(1, '#d8d1c8');
+    ctx.fillStyle = hairGrad;
+    ctx.beginPath();
+    ctx.arc(0, -96, 32, 0, Math.PI * 2);
+    ctx.arc(-22, -90, 14, 0, Math.PI * 2);
+    ctx.arc(22, -90, 14, 0, Math.PI * 2);
+    ctx.arc(-14, -114, 15, 0, Math.PI * 2);
+    ctx.arc(14, -114, 15, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Rostro cálido 3D (mismo radio 22 que Caperucita, mirando a la izquierda hacia ella)
+    const faceGrad = ctx.createRadialGradient(-4, -98, 4, -5, -94, 24);
+    faceGrad.addColorStop(0, '#ffe4ca');
+    faceGrad.addColorStop(1, '#f0b084');
+    ctx.fillStyle = faceGrad;
+    ctx.beginPath();
+    ctx.arc(-5, -94, 22, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Onditas de pelo blanco en la frente
+    ctx.fillStyle = '#f7f4ef';
+    ctx.beginPath();
+    ctx.arc(-5, -108, 19, Math.PI * 0.95, Math.PI * 2.05);
+    ctx.fill();
+
+    // Ojos y gafas doradas
+    if (isHugging) {
+      // Ojitos cerrados de felicidad durante el abrazo (^ ^)
+      ctx.strokeStyle = '#59290d';
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(-15, -93, 4.5, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+      ctx.beginPath(); ctx.arc(-1, -93, 4.5, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+    } else {
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.ellipse(-16, -94, 6, 6.8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(-1, -94, 6, 6.8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#59290d';
+      ctx.beginPath(); ctx.arc(-17.5, -93.5, 4.3, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(-2.5, -93.5, 4.3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#140802';
+      ctx.beginPath(); ctx.arc(-17.8, -93.5, 2.3, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(-2.8, -93.5, 2.3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(-16, -96, 1.7, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(-1, -96, 1.7, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Gafas redondas doradas
+    ctx.strokeStyle = '#c78d1c';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.arc(-16, -94, 8.2, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(-1, -94, 8.2, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-7.8, -94); ctx.lineTo(-9.2, -94); ctx.stroke();
+
+    // Mejillas sonrosadas y sonrisa dulce
+    ctx.fillStyle = 'rgba(255, 120, 120, 0.45)';
+    ctx.beginPath(); ctx.ellipse(-20, -86, 4.5, 2.6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(4, -86, 4.5, 2.6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#8c3620';
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(-9, -86, 6, 0.2, Math.PI - 0.2);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawGrandmaHugArmForeground(groundY) {
+    if (gameState !== 'HUGGING' && gameState !== 'VICTORY') return;
+    const sx = GRANDMA_X - cameraX;
+    const hugSway = Math.sin(worldTime * 4.5) * 0.04;
+
+    ctx.save();
+    ctx.translate(sx, groundY);
+    ctx.rotate(-0.07 + hugSway);
+    // Brazo delantero de la Abuelita rodeando cariñosamente a Caperucita
+    ctx.strokeStyle = '#d9787d';
+    ctx.lineWidth = 10.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(4, -54);
+    ctx.quadraticCurveTo(-18, -42, -36, -50);
+    ctx.stroke();
+    ctx.fillStyle = '#ffdbb8';
+    ctx.beginPath();
+    ctx.arc(-38, -51, 6.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawCollectibles(groundY) {
+    collectibles.forEach(c => {
+      if (c.collected) return;
+      const sx = c.x - cameraX;
+      if (sx < -60 || sx > viewW + 60) return;
+
+      const bob = Math.sin(worldTime * 3.5 + c.phase) * 7;
+      const sy = groundY - c.yOffset + bob;
+
+      ctx.save();
+      ctx.translate(sx, sy);
+
+      if (c.type === 'star') {
+        const glow = ctx.createRadialGradient(0, 0, 4, 0, 0, 28);
+        glow.addColorStop(0, 'rgba(255, 236, 110, 0.85)');
+        glow.addColorStop(1, 'rgba(255, 236, 110, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath(); ctx.arc(0, 0, 28, 0, Math.PI * 2); ctx.fill();
+
+        ctx.rotate(Math.sin(worldTime * 2.5 + c.phase) * 0.25);
+        drawStarShape(0, 0, 5, 19, 9, '#ffe252', '#d48a0c');
+      } else {
+        // Flor del bosque
+        ctx.strokeStyle = '#2d8a1e';
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(0, 4); ctx.lineTo(0, 20); ctx.stroke();
+        ctx.fillStyle = c.color;
+        for (let i = 0; i < 5; i++) {
+          const a = (i * Math.PI * 2) / 5 + worldTime * 0.4;
+          ctx.beginPath();
+          ctx.arc(Math.cos(a) * 9, Math.sin(a) * 9, 7.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = '#ffe34f';
+        ctx.beginPath(); ctx.arc(0, 0, 6.5, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    });
+  }
+
+  function drawStarShape(cx, cy, spikes, outerR, innerR, fill, stroke) {
+    let rot = (Math.PI / 2) * 3;
+    const step = Math.PI / spikes;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - outerR);
+    for (let i = 0; i < spikes; i++) {
+      ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
+      rot += step;
+      ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
+      rot += step;
+    }
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+  }
+
+  /* ================= DIBUJO 3D SUAVE DE CAPERUCITA + CESTA CON TABLET ================= */
+  function drawCaperucita(groundY) {
+    const sx = player.x - cameraX;
+    const isHugging = (gameState === 'HUGGING' || gameState === 'VICTORY');
+    const isMoving = Math.abs(player.vx) > 8;
+    const walkBob = isMoving && player.y === 0 ? Math.abs(Math.sin(player.walkPhase)) * 8 : 0;
+    const cheerBob = (!isHugging && player.cheerTimer > 0) ? Math.abs(Math.sin(worldTime * 14)) * 18 : 0;
+    const sy = groundY - player.y - walkBob - cheerBob;
+
+    ctx.save();
+    // Sombra en el suelo
+    const shadowScale = Math.max(0.45, 1 - player.y / 180);
+    ctx.fillStyle = 'rgba(40, 28, 10, 0.25)';
+    ctx.beginPath();
+    ctx.ellipse(sx, groundY + 4, 34 * shadowScale, 10 * shadowScale, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.translate(sx, sy);
+    ctx.scale(player.facing, 1);
+    if (isHugging) {
+      ctx.rotate(0.07 + Math.sin(worldTime * 4.5) * 0.04);
+    }
+
+    const legSwing = isMoving ? Math.sin(player.walkPhase) * 0.42 : 0;
+
+    // Pierna trasera y zapatito marrón
+    ctx.save();
+    ctx.translate(-8, -22);
+    ctx.rotate(-legSwing);
+    ctx.fillStyle = '#f5c7a3';
+    ctx.fillRect(-5, 0, 10, 18);
+    ctx.fillStyle = '#7d441e';
+    ctx.beginPath(); ctx.ellipse(3, 20, 11, 6.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // Pierna delantera y zapatito
+    ctx.save();
+    ctx.translate(8, -22);
+    ctx.rotate(legSwing);
+    ctx.fillStyle = '#ffdbb8';
+    ctx.fillRect(-5, 0, 10, 18);
+    ctx.fillStyle = '#8f4f24';
+    ctx.beginPath(); ctx.ellipse(3, 20, 11, 6.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // Capa trasera ondeando
+    const capeWave = isMoving ? Math.sin(player.walkPhase) * 8 : Math.sin(worldTime * 2) * 3;
+    ctx.fillStyle = '#b5141c';
+    ctx.beginPath();
+    ctx.moveTo(-12, -74);
+    ctx.quadraticCurveTo(-40 - capeWave, -40, -34 - capeWave, -12);
+    ctx.lineTo(18, -14);
+    ctx.closePath();
+    ctx.fill();
+
+    // Vestido crema y corpiño marrón
+    ctx.fillStyle = '#fff1d6';
+    ctx.strokeStyle = '#dec092';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-26, -12);
+    ctx.lineTo(-14, -64);
+    ctx.lineTo(14, -64);
+    ctx.lineTo(26, -12);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Corpiño marrón y cinta roja en la cintura
+    ctx.fillStyle = '#9c5221';
+    ctx.beginPath();
+    ctx.roundRect(-12, -62, 24, 20, 6);
+    ctx.fill();
+    ctx.fillStyle = '#e5252d';
+    ctx.fillRect(-15, -45, 30, 5);
+
+    // Degradado y hombros de la capucha roja 3D
+    const hoodGrad = ctx.createRadialGradient(-6, -104, 6, 0, -94, 38);
+    hoodGrad.addColorStop(0, '#ff5454');
+    hoodGrad.addColorStop(0.65, '#d92128');
+    hoodGrad.addColorStop(1, '#8c0f15');
+    ctx.fillStyle = hoodGrad;
+    ctx.beginPath();
+    ctx.ellipse(0, -64, 24, 12, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Brazo sujetando la cesta con la tablet de la estrella (o abrazando a la Abuelita)
+    if (isHugging) {
+      // Cesta apoyada suavemente en el suelo a su lado mientras abraza a la Abuelita
+      ctx.save();
+      ctx.translate(-32, -12);
+      ctx.strokeStyle = '#a86728';
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(0, -4, 14, Math.PI, 0); ctx.stroke();
+      ctx.fillStyle = '#d48c3b';
+      ctx.strokeStyle = '#874f16';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(-16, -4); ctx.lineTo(16, -4); ctx.lineTo(12, 12); ctx.lineTo(-12, 12);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      // Brazo de Caperucita rodeando a la Abuelita
+      ctx.strokeStyle = '#e5252d';
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(8, -56);
+      ctx.quadraticCurveTo(24, -46, 36, -54);
+      ctx.stroke();
+      ctx.fillStyle = '#ffdbb8';
+      ctx.beginPath(); ctx.arc(38, -55, 5.8, 0, Math.PI * 2); ctx.fill();
+    } else {
+      ctx.save();
+      ctx.translate(16, -54);
+      ctx.rotate(Math.sin(player.walkPhase) * 0.14);
+      // Brazo
+      ctx.strokeStyle = '#fff1d6';
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-4, 0); ctx.lineTo(12, 12); ctx.stroke();
+      ctx.fillStyle = '#ffdbb8';
+      ctx.beginPath(); ctx.arc(14, 13, 6, 0, Math.PI * 2); ctx.fill();
+
+      // Cesta de mimbre + Tablet con estrella amarilla (fiel al PDF)
+      ctx.translate(18, 24);
+      // Asa de la cesta
+      ctx.strokeStyle = '#a86728';
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(0, -4, 15, Math.PI, 0); ctx.stroke();
+      // Tablet asomando en la cesta
+      ctx.save();
+      ctx.rotate(0.15);
+      ctx.fillStyle = '#2c313b';
+      ctx.beginPath(); ctx.roundRect(-12, -22, 24, 22, 4); ctx.fill();
+      ctx.fillStyle = '#25a7ff';
+      ctx.beginPath(); ctx.roundRect(-9.5, -19.5, 19, 17, 2.5); ctx.fill();
+      drawStarShape(0, -11, 5, 7, 3.2, '#ffe140', '#d48b0a');
+      ctx.restore();
+      // Cuerpo de la cesta
+      ctx.fillStyle = '#d48c3b';
+      ctx.strokeStyle = '#874f16';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(-18, -4); ctx.lineTo(18, -4); ctx.lineTo(13, 14); ctx.lineTo(-13, 14);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Pañuelo rojo de lunares de la cesta
+      ctx.fillStyle = '#e52b32';
+      ctx.beginPath();
+      ctx.moveTo(-15, -4); ctx.lineTo(4, -4); ctx.lineTo(-4, 10); ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(-6, 1, 1.8, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    // Cabeza con capucha roja 3D
+    ctx.fillStyle = hoodGrad;
+    ctx.beginPath();
+    ctx.arc(0, -96, 33, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Interior oscuro capucha + pelo castaño
+    ctx.fillStyle = '#6b3618';
+    ctx.beginPath();
+    ctx.arc(4, -95, 25, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Rostro sonriente
+    const faceGrad = ctx.createRadialGradient(4, -98, 4, 5, -94, 24);
+    faceGrad.addColorStop(0, '#ffe4ca');
+    faceGrad.addColorStop(1, '#f0b084');
+    ctx.fillStyle = faceGrad;
+    ctx.beginPath();
+    ctx.arc(6, -94, 22, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Flequillo castaño
+    ctx.fillStyle = '#7a411f';
+    ctx.beginPath();
+    ctx.arc(5, -106, 19, Math.PI * 0.95, Math.PI * 2.05);
+    ctx.fill();
+
+    // Ojos grandes brillantes mirando hacia delante (o cerrados de alegría en el abrazo)
+    if (isHugging) {
+      ctx.strokeStyle = '#59290d';
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(3, -93, 4.8, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+      ctx.beginPath(); ctx.arc(17, -93, 4.8, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+    } else {
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.ellipse(2, -94, 6.2, 7.2, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(17, -94, 6.2, 7.2, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#59290d';
+      ctx.beginPath(); ctx.arc(3.5, -93.5, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(18.5, -93.5, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#140802';
+      ctx.beginPath(); ctx.arc(3.8, -93.5, 2.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(18.8, -93.5, 2.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(2, -96, 1.8, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(17, -96, 1.8, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Mejilla y sonrisa
+    ctx.fillStyle = 'rgba(255, 120, 120, 0.45)';
+    ctx.beginPath(); ctx.ellipse(-2, -86, 4.5, 2.6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(22, -86, 4.5, 2.6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#8c3620';
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(10.5, -86, 6, 0.2, Math.PI - 0.2);
+    ctx.stroke();
+
+    // Lazo rojo del cuello
+    ctx.fillStyle = '#ff3840';
+    ctx.strokeStyle = '#991218';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.ellipse(2, -68, 8, 4.5, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(15, -68, 8, 4.5, 0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(8.5, -68, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawFirefliesAndParticles(groundY) {
+    // Luciérnagas/motitas mágicas de sol
+    fireflies.forEach(f => {
+      const sx = f.x - cameraX * 0.85;
+      if (sx < -20 || sx > viewW + 20) return;
+      const sy = viewH * f.yRatio + Math.sin(worldTime * 2 + f.phase) * 16;
+      const alpha = 0.35 + 0.45 * Math.sin(worldTime * 3 + f.phase);
+      ctx.fillStyle = `rgba(255, 248, 175, ${alpha})`;
+      ctx.beginPath();
+      ctx.arc(sx, sy, f.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Destellos al recoger estrellas
+    particles.forEach(p => {
+      const sx = p.x - cameraX;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.translate(sx, p.y);
+      drawStarShape(0, 0, 5, p.size, p.size * 0.45, p.color, '#ffffff');
+      ctx.restore();
+    });
+
+    // Corazones flotantes durante el abrazo de Caperucita y la Abuelita
+    hugHearts.forEach(h => {
+      const sx = h.x - cameraX;
+      const alpha = Math.max(0, Math.min(1, h.life / (h.maxLife * 0.6)));
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(sx, h.y);
+      const s = h.size;
+      ctx.fillStyle = h.color;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, s * 0.35);
+      ctx.bezierCurveTo(-s, -s * 0.35, -s * 0.5, -s * 1.15, 0, -s * 0.45);
+      ctx.bezierCurveTo(s * 0.5, -s * 1.15, s, -s * 0.35, 0, s * 0.35);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    // Confeti de celebración
+    if (gameState === 'VICTORY') {
+      confetti.forEach(c => {
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.rotate(c.rot);
+        ctx.fillStyle = c.color;
+        ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+        ctx.restore();
+      });
+    }
+  }
+
+  /* ============================================================================
+     5. LÓGICA DE INTERACCIÓN CON LA TABLET Y EL SEMÁFORO DEL BOSQUE
+     ============================================================================ */
+  const modalEl = document.getElementById('tablet-modal');
+  const modalAvatar = document.getElementById('modal-avatar');
+  const modalSender = document.getElementById('modal-sender-name');
+  const modalMsg = document.getElementById('modal-message');
+  const modalClues = document.getElementById('modal-visual-clues');
+  const modalFeedback = document.getElementById('modal-feedback');
+  const feedbackAvatar = document.getElementById('feedback-avatar');
+  const feedbackText = document.getElementById('feedback-text');
+  const btnContinue = document.getElementById('btn-continue');
+
+  const btnRed = document.getElementById('btn-light-red');
+  const btnYellow = document.getElementById('btn-light-yellow');
+  const btnGreen = document.getElementById('btn-light-green');
+
+  let activeStop = null;
+  let stopSolved = false;
+
+  function setSemaphoreLight(state) {
+    // state: 'all' | 'red' | 'yellow' | 'green'
+    [btnRed, btnYellow, btnGreen].forEach(b => {
+      b.classList.remove('dimmed', 'lit-red', 'lit-yellow', 'lit-green');
+    });
+    if (state === 'red') {
+      btnRed.classList.add('lit-red');
+      btnYellow.classList.add('dimmed');
+      btnGreen.classList.add('dimmed');
+    } else if (state === 'yellow') {
+      btnYellow.classList.add('lit-yellow');
+      btnRed.classList.add('dimmed');
+      btnGreen.classList.add('dimmed');
+    } else if (state === 'green') {
+      btnGreen.classList.add('lit-green');
+      btnRed.classList.add('dimmed');
+      btnYellow.classList.add('dimmed');
+    }
+  }
+
+  function openStopModal(stopIndex) {
+    gameState = 'MODAL';
+    stopSolved = false;
+    activeStop = STOPS[stopIndex];
+    player.vx = 0;
+    player.autoWalkTarget = null;
+    document.getElementById('walk-hint').style.display = 'none';
+
+    setSemaphoreLight('all');
+
+    modalAvatar.classList.remove('revealed');
+    modalAvatar.innerHTML = createMedallionSVG(activeStop.character, true);
+    modalSender.textContent = activeStop.senderName;
+    modalMsg.innerHTML = activeStop.textHTML;
+
+    modalClues.innerHTML = activeStop.clues.map(cl => `
+      <div class="clue-chip">
+        <span class="clue-emoji">${cl.emoji}</span>
+        <span>${cl.label}</span>
+      </div>
+    `).join('');
+
+    modalFeedback.className = 'feedback-banner';
+    feedbackAvatar.innerHTML = '';
+    feedbackText.textContent = '';
+    btnContinue.style.display = 'none';
+
+    modalEl.classList.remove('hidden');
+    SFX.tabletPing();
+
+    setTimeout(() => {
+      if (gameState === 'MODAL' && activeStop) {
+        speak(activeStop.speechText, {
+          pitch: activeStop.voicePitch,
+          rate: activeStop.voiceRate,
+          highlightBtn: true
+        });
+      }
+    }, 450);
+  }
+
+  function handleSemaphoreChoice(choice) {
+    if (!activeStop || stopSolved) return;
+    initAudio();
+
+    if (choice === 'yellow') {
+      setSemaphoreLight('yellow');
+      SFX.hint();
+      modalFeedback.className = 'feedback-banner hint show';
+      feedbackAvatar.innerHTML = createMedallionSVG('hunter');
+      feedbackText.textContent = activeStop.hunterHint;
+      btnContinue.style.display = 'none';
+      speak(activeStop.hunterHint, { pitch: 0.96, rate: 0.96 });
+      return;
+    }
+
+    const pickedSafe = (choice === 'green');
+    setSemaphoreLight(choice);
+
+    if (pickedSafe === activeStop.isSafe) {
+      // ¡ACIERTO! Desvelamos el icono real del personaje a todo color
+      stopSolved = true;
+      SFX.winStop();
+      starsCollected += 3;
+      updateStarsUI();
+      spawnSparkles(player.x, getGroundY() - 90, '#ffe052', 24);
+
+      modalAvatar.innerHTML = createMedallionSVG(activeStop.character, false);
+      modalAvatar.classList.remove('revealed');
+      void modalAvatar.offsetWidth;
+      modalAvatar.classList.add('revealed');
+
+      modalFeedback.className = 'feedback-banner win show';
+      feedbackAvatar.innerHTML = createMedallionSVG(activeStop.isSafe ? activeStop.character : 'red');
+      feedbackText.textContent = activeStop.winMsg;
+      btnContinue.style.display = 'inline-block';
+      speak(activeStop.winMsg, { pitch: 1.12, rate: 1.0 });
+    } else {
+      // FALLO SUAVE SIN GAME OVER: El Cazador da la pista sin desvelar todavía la silueta
+      SFX.retry();
+      modalFeedback.className = 'feedback-banner retry show';
+      feedbackAvatar.innerHTML = createMedallionSVG('hunter');
+      feedbackText.textContent = activeStop.wrongMsg;
+      btnContinue.style.display = 'none';
+      speak(activeStop.wrongMsg, { pitch: 0.98, rate: 0.96 });
+
+      // Volver a iluminar todos los botones suavemente tras un instante para invitar a reintentar
+      setTimeout(() => {
+        if (!stopSolved && gameState === 'MODAL') {
+          setSemaphoreLight('all');
+        }
+      }, 2400);
+    }
+  }
+
+  function closeModalAndContinue() {
+    stopVoice();
+    modalEl.classList.add('hidden');
+    player.cheerTimer = 1.0;
+
+    // Marcar parada completada en el HUD
+    updateProgressHUD(currentStopIndex + 1);
+    currentStopIndex++;
+
+    if (currentStopIndex >= STOPS.length) {
+      // ¡Última parada superada! Caminar alegremente hasta la casita de la Abuelita
+      gameState = 'WALKING_HOME';
+      player.autoWalkTarget = HUG_STOP_X;
+      speak('¡Vamos a la casita de la Abuelita!', { pitch: 1.14, rate: 1.0 });
+    } else {
+      gameState = 'EXPLORING';
+      document.getElementById('walk-hint').style.display = 'block';
+    }
+  }
+
+  function startHugSequence() {
+    gameState = 'HUGGING';
+    player.x = HUG_STOP_X;
+    player.vx = 0;
+    player.y = 0;
+    player.vy = 0;
+    player.facing = 1;
+    player.autoWalkTarget = null;
+    hugTimer = 2.0; // 2 segundos de abrazo antes de mostrar "¡Misión Conseguida!"
+    document.getElementById('bottom-controls').style.display = 'none';
+    document.getElementById('walk-hint').style.display = 'none';
+
+    SFX.hug();
+    spawnSparkles((HUG_STOP_X + GRANDMA_X) / 2, getGroundY() - 92, '#ffe052', 18);
+    spawnHugHeart();
+    spawnHugHeart();
+  }
+
+  function triggerVictory() {
+    gameState = 'VICTORY';
+    player.vx = 0;
+    player.autoWalkTarget = null;
+    document.getElementById('bottom-controls').style.display = 'none';
+    document.getElementById('walk-hint').style.display = 'none';
+    document.getElementById('final-stars').textContent = starsCollected;
+
+    spawnConfetti();
+    SFX.victory();
+    document.getElementById('victory-screen').classList.remove('hidden');
+
+    setTimeout(() => {
+      speak('¡Misión conseguida! Caperucita llegó a salvo a casa de la Abuelita. Recuerda siempre: ¡Piensa, para y pregunta a un mayor!', {
+        pitch: 1.12,
+        rate: 0.96
+      });
+    }, 550);
+  }
+
+  function updateStarsUI() {
+    document.getElementById('stars-num').textContent = starsCollected;
+  }
+
+  function updateProgressHUD(completedCount) {
+    document.querySelectorAll('.stop-dot').forEach((dot, i) => {
+      dot.classList.remove('active', 'done');
+      if (i < completedCount) {
+        dot.classList.add('done');
+        dot.textContent = '✓';
+      } else if (i === completedCount) {
+        dot.classList.add('active');
+        dot.textContent = i + 1;
+      } else {
+        dot.textContent = i + 1;
+      }
+    });
+    document.querySelectorAll('.track-line').forEach((line, i) => {
+      line.classList.toggle('done', i < completedCount);
+    });
+  }
+
+  /* ============================================================================
+     6. BUCLE PRINCIPAL DE ANIMACIÓN Y FÍSICA
+     ============================================================================ */
+  let lastTime = performance.now();
+
+  function triggerJump() {
+    if (gameState !== 'EXPLORING' && gameState !== 'WALKING_HOME') return;
+    if (player.y <= 1) {
+      player.vy = 520;
+      SFX.jump();
+    }
+  }
+
+  function update(dt) {
+    worldTime += dt;
+    const groundY = getGroundY();
+
+    if (player.cheerTimer > 0) {
+      player.cheerTimer = Math.max(0, player.cheerTimer - dt);
+    }
+
+    if (gameState === 'EXPLORING' || gameState === 'WALKING_HOME') {
+      const moveSpeed = 265;
+      let dir = 0;
+
+      if (gameState === 'EXPLORING') {
+        if (keys.right || touchRight) {
+          dir = 1;
+          player.autoWalkTarget = null;
+        } else if (keys.left || touchLeft) {
+          dir = -1;
+          player.autoWalkTarget = null;
+        } else if (player.autoWalkTarget !== null) {
+          if (player.x < player.autoWalkTarget - 4) {
+            dir = 1;
+          } else {
+            player.autoWalkTarget = null;
+          }
+        }
+      } else if (gameState === 'WALKING_HOME') {
+        if (player.x < player.autoWalkTarget) {
+          dir = 1;
+        } else {
+          startHugSequence();
+        }
+      }
+
+      player.vx = dir * moveSpeed;
+      if (dir !== 0) {
+        player.facing = dir;
+        player.walkPhase += dt * 11;
+        if (gameState === 'EXPLORING') {
+          document.getElementById('walk-hint').style.display = 'none';
+        }
+      }
+
+      player.x += player.vx * dt;
+      player.x = Math.max(80, Math.min(HUG_STOP_X + 2, player.x));
+
+      // Física de salto suave
+      if (player.y > 0 || player.vy > 0) {
+        player.y += player.vy * dt;
+        player.vy -= 1280 * dt;
+        if (player.y <= 0) {
+          player.y = 0;
+          player.vy = 0;
+        }
+      }
+
+      // Recoger estrellas y flores
+      collectibles.forEach(c => {
+        if (c.collected) return;
+        const dx = Math.abs(player.x - c.x);
+        const dy = Math.abs((player.y + 48) - c.yOffset);
+        if (dx < 46 && dy < 66) {
+          c.collected = true;
+          starsCollected++;
+          updateStarsUI();
+          SFX.star();
+          spawnSparkles(c.x, groundY - c.yOffset, c.type === 'star' ? '#ffe052' : c.color, 12);
+        }
+      });
+
+      // Comprobar llegada a la siguiente parada
+      if (gameState === 'EXPLORING' && currentStopIndex < STOPS.length) {
+        const nextStop = STOPS[currentStopIndex];
+        if (player.x >= nextStop.x - 24) {
+          player.x = nextStop.x - 24;
+          openStopModal(currentStopIndex);
+        }
+      }
+    } else if (gameState === 'HUGGING') {
+      hugTimer -= dt;
+      if (Math.random() < dt * 4.5) {
+        spawnHugHeart();
+      }
+      if (hugTimer <= 0) {
+        triggerVictory();
+      }
+    }
+
+    // Cámara suave siguiendo a Caperucita
+    const desiredCam = Math.max(0, Math.min(WORLD_END_X - viewW, player.x - viewW * 0.34));
+    cameraX += (desiredCam - cameraX) * Math.min(1, dt * 6);
+
+    // Actualizar partículas
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 260 * dt;
+      p.life -= dt;
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+
+    // Actualizar corazones del abrazo
+    for (let i = hugHearts.length - 1; i >= 0; i--) {
+      const h = hugHearts[i];
+      h.x += h.vx * dt + Math.sin(worldTime * 4 + i) * 14 * dt;
+      h.y += h.vy * dt;
+      h.life -= dt;
+      if (h.life <= 0) hugHearts.splice(i, 1);
+    }
+
+    // Actualizar confeti
+    if (gameState === 'VICTORY') {
+      confetti.forEach(c => {
+        c.x += c.vx * dt;
+        c.y += c.vy * dt;
+        c.rot += c.vrot * dt;
+        if (c.y > viewH + 20) {
+          c.y = -20;
+          c.x = Math.random() * viewW;
+        }
+      });
+    }
+  }
+
+  function render() {
+    const groundY = getGroundY();
+    drawSkyAndSun();
+    drawHills(groundY);
+    drawForestTrees(groundY);
+    drawGroundAndPath(groundY);
+    drawGrandmaCottage(groundY);
+
+    STOPS.forEach((s, i) => drawStopSignpost(s, i, groundY));
+    drawCollectibles(groundY);
+    drawGrandma(groundY);
+    drawCaperucita(groundY);
+    drawGrandmaHugArmForeground(groundY);
+    drawFirefliesAndParticles(groundY);
+  }
+
+  function loop(now) {
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+    update(dt);
+    render();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  /* ============================================================================
+     7. EVENTOS DE BOTONES, PIZARRA DIGITAL, TÁCTIL Y TECLADO
+     ============================================================================ */
+  function resetGameToInitialState() {
+    stopVoice();
+    currentStopIndex = 0;
+    starsCollected = 0;
+    hugTimer = 0;
+    hugHearts = [];
+    player.x = 180;
+    player.y = 0;
+    player.vy = 0;
+    player.vx = 0;
+    player.facing = 1;
+    player.walkPhase = 0;
+    player.autoWalkTarget = null;
+    player.cheerTimer = 0;
+    cameraX = 0;
+    particles = [];
+    confetti = [];
+
+    generateWorldDecor();
+    updateStarsUI();
+    updateProgressHUD(0);
+  }
+
+  function startNewGame() {
+    initAudio();
+    resetGameToInitialState();
+
+    document.getElementById('start-screen').classList.add('hidden');
+    document.getElementById('victory-screen').classList.add('hidden');
+    modalEl.classList.add('hidden');
+    document.getElementById('bottom-controls').style.display = 'flex';
+    document.getElementById('walk-hint').style.display = 'block';
+
+    gameState = 'EXPLORING';
+    speak('¡Hola! Ayuda a Caperucita a caminar hasta la casa de la Abuelita. Toca caminar para avanzar por el bosque.', {
+      pitch: 1.12,
+      rate: 0.98
+    });
+  }
+
+  function returnToStartScreen() {
+    initAudio();
+    resetGameToInitialState();
+
+    document.getElementById('victory-screen').classList.add('hidden');
+    modalEl.classList.add('hidden');
+    document.getElementById('bottom-controls').style.display = 'none';
+    document.getElementById('walk-hint').style.display = 'none';
+    document.getElementById('start-screen').classList.remove('hidden');
+
+    gameState = 'START';
+  }
+
+  // Renderizar los medallones de la pantalla de inicio y victoria
+  document.getElementById('preview-wolf-grandma').innerHTML = createMedallionSVG('wolfGrandma');
+  document.getElementById('preview-red').innerHTML = createMedallionSVG('red');
+  document.getElementById('preview-grandma').innerHTML = createMedallionSVG('grandma');
+  document.getElementById('win-red').innerHTML = createMedallionSVG('red');
+  document.getElementById('win-grandma').innerHTML = createMedallionSVG('grandma');
+  document.getElementById('win-hunter').innerHTML = createMedallionSVG('hunter');
+
+  // Botones de inicio, reinicio, volver a portada y sonido
+  document.getElementById('btn-start-game').addEventListener('click', startNewGame);
+  document.getElementById('btn-play-again').addEventListener('click', startNewGame);
+  document.getElementById('btn-back-home').addEventListener('click', returnToStartScreen);
+
+  document.getElementById('btn-mute').addEventListener('click', () => {
+    isMuted = !isMuted;
+    document.getElementById('btn-mute').textContent = isMuted ? '🔇' : '🔊';
+    if (isMuted) stopVoice();
+  });
+
+  // Repetir la narración del mensaje en la tablet
+  document.getElementById('btn-replay-voice').addEventListener('click', () => {
+    initAudio();
+    if (activeStop) {
+      speak(activeStop.speechText, {
+        pitch: activeStop.voicePitch,
+        rate: activeStop.voiceRate,
+        highlightBtn: true
+      });
+    }
+  });
+
+  // Botones del Semáforo del Bosque y botón de continuar
+  btnRed.addEventListener('click', () => handleSemaphoreChoice('red'));
+  btnYellow.addEventListener('click', () => handleSemaphoreChoice('yellow'));
+  btnGreen.addEventListener('click', () => handleSemaphoreChoice('green'));
+  btnContinue.addEventListener('click', closeModalAndContinue);
+
+  // Botón CAMINAR (un toque avanza solo hasta la siguiente parada; mantener pulsado camina continuo)
+  const btnWalk = document.getElementById('btn-walk');
+  let walkPressTime = 0;
+
+  btnWalk.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    initAudio();
+    touchRight = true;
+    walkPressTime = performance.now();
+    btnWalk.classList.add('pressed');
+  });
+
+  function releaseWalk(isTapCheck) {
+    if (!touchRight) return;
+    touchRight = false;
+    btnWalk.classList.remove('pressed');
+    if (isTapCheck && gameState === 'EXPLORING' && currentStopIndex < STOPS.length) {
+      if (performance.now() - walkPressTime < 350) {
+        player.autoWalkTarget = STOPS[currentStopIndex].x;
+      }
+    }
+  }
+
+  btnWalk.addEventListener('pointerup', () => releaseWalk(true));
+  btnWalk.addEventListener('pointercancel', () => releaseWalk(false));
+  btnWalk.addEventListener('pointerleave', () => releaseWalk(false));
+
+  // Botón retroceder
+  const btnLeft = document.getElementById('btn-left');
+  btnLeft.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    initAudio();
+    touchLeft = true;
+    player.autoWalkTarget = null;
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(evt => {
+    btnLeft.addEventListener(evt, () => { touchLeft = false; });
+  });
+
+  // Botón saltar
+  document.getElementById('btn-jump').addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    initAudio();
+    triggerJump();
+  });
+
+  // Toque directo en el bosque (ideal para pizarra digital y tablets en Infantil)
+  canvas.addEventListener('pointerdown', (e) => {
+    if (gameState !== 'EXPLORING') return;
+    initAudio();
+    const rect = canvas.getBoundingClientRect();
+    const tapX = e.clientX - rect.left;
+    const tapY = e.clientY - rect.top;
+    const playerScreenX = player.x - cameraX;
+
+    if (tapY < getGroundY() - 120) {
+      triggerJump();
+    } else if (tapX >= playerScreenX - 20 && currentStopIndex < STOPS.length) {
+      player.autoWalkTarget = STOPS[currentStopIndex].x;
+    }
+  });
+
+  // Controles de teclado
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
+    if (e.code === 'ArrowUp' || e.code === 'Space' || e.code === 'KeyW') {
+      if (gameState === 'EXPLORING' || gameState === 'WALKING_HOME') {
+        e.preventDefault();
+        initAudio();
+        triggerJump();
+      }
+    }
+  });
+
+  window.addEventListener('keyup', (e) => {
+    if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
+  });
+})();
+</script>
+</body>
+</html>
