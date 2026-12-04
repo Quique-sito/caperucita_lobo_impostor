@@ -108,7 +108,7 @@ Conviene acompañar la actividad con estas preguntas:
 
 ## Licencia
 
-Este proyecto se distribuye bajo la licencia [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es) (CC BY-NC-SA 4.0).
+Este proyecto, creado por **Enrique Molina Díaz**, se distribuye bajo la licencia [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es) (CC BY-NC-SA 4.0).
 
 Puedes compartir y adaptar el contenido, siempre que atribuyas la autoría, no lo uses con fines comerciales y distribuyas las obras derivadas bajo la misma licencia.
 
