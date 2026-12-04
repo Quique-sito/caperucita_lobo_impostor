@@ -3471,7 +3471,7 @@
 
     modalAvatar.classList.remove('revealed');
     modalAvatar.innerHTML = createMedallionSVG(activeStop.character, true);
-    modalSender.textContent = activeStop.senderName;
+    modalSender.textContent = '¿?';
     modalMsg.innerHTML = activeStop.textHTML;
 
     modalClues.innerHTML = activeStop.clues.map(cl => `
@@ -3530,6 +3530,7 @@
       modalAvatar.classList.remove('revealed');
       void modalAvatar.offsetWidth;
       modalAvatar.classList.add('revealed');
+      modalSender.textContent = activeStop.senderName;
 
       modalFeedback.className = 'feedback-banner win show';
       feedbackAvatar.innerHTML = createMedallionSVG(activeStop.isSafe ? activeStop.character : 'red');
