@@ -3625,8 +3625,19 @@
   }
 
   function updateProgressHUD(completedCount) {
-    document.querySelectorAll('.stop-dot').forEach((dot, i) => {
-      dot.hidden = i >= stopLimit;
+    const progressTrack = document.getElementById('progress-track');
+    progressTrack.querySelectorAll('.stop-dot, .track-line').forEach(element => element.remove());
+
+    for (let i = 0; i < stopLimit; i++) {
+      if (i > 0) {
+        const line = document.createElement('div');
+        line.className = 'track-line';
+        line.classList.toggle('done', i <= completedCount);
+        progressTrack.insertBefore(line, progressTrack.querySelector('.cottage-goal-icon'));
+      }
+
+      const dot = document.createElement('div');
+      dot.className = 'stop-dot';
       dot.classList.remove('active', 'done');
       if (i < completedCount) {
         dot.classList.add('done');
@@ -3637,12 +3648,10 @@
       } else {
         dot.textContent = i + 1;
       }
-    });
-    document.querySelectorAll('.track-line').forEach((line, i) => {
-      line.hidden = i >= stopLimit - 1;
-      line.classList.toggle('done', i < completedCount);
-    });
-    document.getElementById('progress-track').setAttribute(
+      progressTrack.insertBefore(dot, progressTrack.querySelector('.cottage-goal-icon'));
+    }
+
+    progressTrack.setAttribute(
       'aria-label',
       `Progreso del camino: ${completedCount} de ${stopLimit} paradas`
     );
