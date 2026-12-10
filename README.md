@@ -93,7 +93,7 @@ caperucita_lobo_impostor/
 
 ## Personalización
 
-Las cinco situaciones del juego están definidas en el array `STOPS` dentro de `index.html`. Cada parada puede modificar su posición, personaje, nombre del remitente, clasificación como segura o peligrosa, mensaje, pistas, retroalimentación y voz.
+Las cinco paradas del juego están definidas en el array `STOPS` dentro de `index.html`. Cada parada puede mostrar al azar su mensaje original o una variante, sin cambiar el número de paradas. Cada parada también puede modificar su posición, personaje, nombre del remitente, clasificación como segura o peligrosa, pistas, retroalimentación y voz.
 
 El motor gráfico y la interfaz están contenidos en el mismo archivo, por lo que no se requiere compilar ni transpilar código.
 

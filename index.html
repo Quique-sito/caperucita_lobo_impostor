@@ -2158,7 +2158,19 @@
       ],
       hunterHint: '¡Ojo, Caperucita! Si alguien que no conoces te ofrece un regalo a cambio de tu nombre o teléfono, ¡es una trampa del Lobo!',
       wrongMsg: '¡Uy, cuidado! Era el Lobo intentando engañarte con un regalo. ¡No damos nuestro nombre ni el teléfono! Prueba el color ROJO.',
-      winMsg: '¡Genial! ¡Has parado al Lobo! Nunca damos datos a cambio de regalos.'
+      winMsg: '¡Genial! ¡Has parado al Lobo! Nunca damos datos a cambio de regalos.',
+      messageVariant: {
+        textHTML: '«¡Sorteamos una cesta! Solo dime tu <span class="hl">dirección</span> y <span class="hl">teléfono</span>.»',
+        speechText: '¡Sorteamos una cesta! Solo dime tu dirección y teléfono.',
+        clues: [
+          { emoji: '🧺', label: 'Una cesta' },
+          { emoji: '🏠', label: 'Dirección' },
+          { emoji: '📱', label: 'Teléfono' }
+        ],
+        hunterHint: '¡Ojo, Caperucita! No des tu dirección ni tu teléfono para participar en un sorteo. ¡Puede ser una trampa!',
+        wrongMsg: '¡Cuidado! No compartimos nuestra dirección ni nuestro teléfono, aunque nos ofrezcan un premio. Prueba el color ROJO.',
+        winMsg: '¡Muy bien! No has compartido tus datos para conseguir una cesta.'
+      }
     },
     {
       id: 'hunter-real',
@@ -2176,7 +2188,19 @@
       ],
       hunterHint: '¡Soy yo, el Cazador! Fíjate bien: no te pido ninguna foto ni dirección, solo te doy un buen consejo para protegerte.',
       wrongMsg: '¡Tranquila, Caperucita! Escucha bien: el Cazador no te pide datos ni fotos, ¡te está ayudando! Prueba el color VERDE.',
-      winMsg: '¡Bravo! El Cazador es de verdad y nos da un súper consejo de seguridad.'
+      winMsg: '¡Bravo! El Cazador es de verdad y nos da un súper consejo de seguridad.',
+      messageVariant: {
+        textHTML: '«¡Cuidado! Una persona que te pide tu <span class="hl-safe">clave, dirección o teléfono</span>, no es de fiar, aunque te diga que es una amiga o familiar.»',
+        speechText: '¡Cuidado! Una persona que te pide tu clave, dirección o teléfono, no es de fiar, aunque te diga que es una amiga o familiar.',
+        clues: [
+          { emoji: '🔑', label: 'Clave' },
+          { emoji: '🏠', label: 'Dirección' },
+          { emoji: '📱', label: 'Teléfono' }
+        ],
+        hunterHint: '¡Soy el Cazador! Este mensaje te recuerda que no debes compartir datos ni claves, aunque te los pida alguien que dice conocerte.',
+        wrongMsg: '¡No te preocupes! El Cazador te está dando un consejo para protegerte. Prueba el color VERDE.',
+        winMsg: '¡Muy bien! Compartir este consejo ayuda a proteger nuestras claves y datos.'
+      }
     },
     {
       id: 'wolf-red',
@@ -2194,7 +2218,18 @@
       ],
       hunterHint: '¡Mira esas orejas debajo de la capucha roja! Además te pregunta dónde está la casa de tu abuelita. ¡Es una trampa!',
       wrongMsg: '¡Ay, era el Lobo disfrazado de Caperucita! Nunca decimos dónde vive nuestra familia. ¡Prueba con otro COLOR!',
-      winMsg: '¡Súper lista! Aunque lleve capucha roja, ¡era el Lobo impostor!'
+      winMsg: '¡Súper lista! Aunque lleve capucha roja, ¡era el Lobo impostor!',
+      messageVariant: {
+        textHTML: '«¡Hola amiga! Ven al <span class="hl">claro del río ahora</span>. ¡No se lo digas a papá y mamá o no te dejarán!»',
+        speechText: '¡Hola amiga! Ven al claro del río ahora. ¡No se lo digas a papá y mamá o no te dejarán.',
+        clues: [
+          { emoji: '🌳', label: 'Claro del río' },
+          { emoji: '🤫', label: 'No se lo digas a nadie' }
+        ],
+        hunterHint: '¡Cuidado, Caperucita! Te pide ir a un lugar y guardar el secreto a tu familia. No vayas; cuéntaselo a una persona adulta.',
+        wrongMsg: '¡Cuidado! No vayas a encontrarte con alguien ni guardes secretos a tu familia. Prueba el color ROJO.',
+        winMsg: '¡Bien hecho! Si alguien te pide quedar en secreto, avisa a una persona adulta.'
+      }
     },
     {
       id: 'wolf-grandma',
@@ -2212,7 +2247,19 @@
       ],
       hunterHint: '¡Piensa bien! Tu abuelita ya sabe dónde vives y no necesita pedirte fotos por Internet. ¡Es un lobo disfrazado!',
       wrongMsg: '¡Casi nos engaña! Tu abuelita nunca te pediría fotos ni dónde vives por la pantalla. ¡Toca otro color!',
-      winMsg: '¡Fantástico! ¡Desenmascaraste al Lobo disfrazado de Abuelita!'
+      winMsg: '¡Fantástico! ¡Desenmascaraste al Lobo disfrazado de Abuelita!',
+      messageVariant: {
+        textHTML: '«¡Hola, niña! Me dice tu madre que me des la <span class="hl">clave de tu tablet</span>. No le digas que te la he pedido.»',
+        speechText: '¡Hola, niña! Me dice tu madre que me des la clave de tu tablet. No le digas que te la he pedido.',
+        clues: [
+          { emoji: '🔒', label: 'Clave' },
+          { emoji: '📱', label: 'Tablet' },
+          { emoji: '🤫', label: 'En secreto' }
+        ],
+        hunterHint: '¡Piensa bien! Nadie debe pedirte tu clave ni decirte que lo guardes en secreto. Cuéntaselo a una persona adulta.',
+        wrongMsg: '¡Cuidado! No compartas la clave de tu tablet, aunque te digan que te la pide tu madre. Prueba el color ROJO.',
+        winMsg: '¡Fantástico! Has protegido la clave de tu tablet y descubierto el engaño.'
+      }
     },
     {
       id: 'grandma-real',
@@ -2230,7 +2277,18 @@
       ],
       hunterHint: '¡Fíjate bien! Solo tu Abuelita de verdad recuerda lo del pastel de fresas y además no te pide ningún dato ni foto. ¡Es segura!',
       wrongMsg: '¡Espera, Caperucita! Esta sí es tu Abuelita de verdad: recuerda el pastel de fresas y no te pide fotos ni dónde vives. ¡Toca el color VERDE!',
-      winMsg: '¡SÍÍÍ! ¡Es la Abuelita de verdad! ¡Vamos corriendo a su casita!'
+      winMsg: '¡SÍÍÍ! ¡Es la Abuelita de verdad! ¡Vamos corriendo a su casita!',
+      messageVariant: {
+        textHTML: '«¡Hola, Caperucita! ¿Te acuerdas que quedamos para merendar? Tengo preparada la <span class="hl-safe">tarta de manzana</span>. Sabes que es nuestra tarta favorita. <span class="hl-safe">Un beso</span>.»',
+        speechText: '¡Hola, Caperucita! ¿Te acuerdas que quedamos para merendar? Tengo preparada la tarta de manzana. Sabes que es nuestra tarta favorita. Un beso.',
+        clues: [
+          { emoji: '🥧', label: 'Tarta de manzana' },
+          { emoji: '❤️', label: 'Un beso' }
+        ],
+        hunterHint: '¡Fíjate bien! La Abuelita recuerda un plan que ya teníais y no te pide ningún dato ni secreto. ¡Es segura!',
+        wrongMsg: '¡Espera, Caperucita! La Abuelita te recuerda una merienda acordada y no te pide información personal. Prueba el color VERDE.',
+        winMsg: '¡Sííí! Es un mensaje cariñoso de la Abuelita y no pide datos personales.'
+      }
     }
   ];
 
@@ -3462,7 +3520,9 @@
   function openStopModal(stopIndex) {
     gameState = 'MODAL';
     stopSolved = false;
-    activeStop = STOPS[stopIndex];
+    const stop = STOPS[stopIndex];
+    const message = Math.random() < 0.5 ? stop.messageVariant : null;
+    activeStop = message ? { ...stop, ...message } : stop;
     player.vx = 0;
     player.autoWalkTarget = null;
     document.getElementById('walk-hint').style.display = 'none';
